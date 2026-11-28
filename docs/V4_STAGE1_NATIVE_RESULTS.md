@@ -93,7 +93,9 @@ Run on Colab NVIDIA L4 in **`480.6s`** (`14.558 GiB` Donor peak → `0.009 GiB` 
 
 ---
 
-## 5. Grading Council Audit Trail & Predeclared Next Pivot
+## 5. Grading Council Audit Trail & Historical Next Pivot *(Pivot Superseded)*
+
+> **Status Note (2026-11-28):** The `v4.5` private-lane SFT pivot below is **archived/superseded**; see **[`CURRENT_DIRECTION.md`](../CURRENT_DIRECTION.md)** for the active `Qwen3-1.7B → Qwen3-0.6B` All-Layer Closed-Form Transport & Interference Cancellation charter.
 
 - **Post-GPU Audit (`v4.2` + `v4.3.2`):** **Gemini 4 Neon High** `PASS`; **Astra 6.2 Ultra** confirmed `v4.3.2` passed all execution/rollback/OOD-KL/zero-label checks (`v4.2` pre-dated OOD-KL & zero-label selection) and endorsed proceeding to `v4.4`.
 - **Post-GPU Audit (`v4.4.1`):** **Astra 6.2 Ultra** and **Gemini 4 Neon High** signed off on execution/protocol compliance (`POST-GPU AUDIT VERDICT: PASS` — meaning the negative falsifier executed cleanly, NOT that transfer succeeded), confirming that `v4.4.1` falsifies the tested 2-layer private-lane 0-SGD recipe and motivates the **predeclared pivot**:

@@ -1,4 +1,6 @@
-# PlatonicSwap `v2` Phase B — One-Page Pre-Registration
+# PlatonicSwap `v2` Phase B — One-Page Pre-Registration *(ARCHIVED / SUPERSEDED)*
+
+> **ARCHIVED HISTORICAL DOCUMENT — DO NOT FOLLOW.** Superseded by **[`CURRENT_DIRECTION.md`](../CURRENT_DIRECTION.md)** (2026-11-28). `NEW_GATE` (steep gate + prompt latch) and `Cap-3` are retired; all sparse/trigger gating and prompt-latch hacks are strictly banned.
 
 > **Date:** 2026-11-26 | **Frozen `v1.0` Anchor:** tag `v1.0` (`6102bf8`), `platonic_organ_engine.py` (`SHA-256: 22ef57c9…`) untouched.
 > **Design Basis:** Step 0 (`results_v2_step0_rw_diagnostic.json`), Falsifier A (`results_v2_falsifierA_rope_torus.json`), Falsifier B (`results_v2_falsifierB_carry_transplant.json`), and Fable 5.2 Max's adversarial pressure test.

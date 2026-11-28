@@ -1,4 +1,7 @@
-# PlatonicSwap `v2` Roadmap — Beyond Single-Layer Concept Swaps
+# PlatonicSwap `v2` Roadmap — Beyond Single-Layer Concept Swaps *(ARCHIVED / SUPERSEDED)*
+
+> **ARCHIVED HISTORICAL ROADMAP — DO NOT FOLLOW AS ACTIVE DIRECTION.**  
+> Superseded by **[`CURRENT_DIRECTION.md`](CURRENT_DIRECTION.md)** (2026-11-28). In particular, the old prescriptions below for **two-sided gating (`t1/t2`)**, **Sealed Cap-3 (`Bird → Fish`)**, **`v2-Lite` appended-write SFT**, and **`Falsifier C` (`Qwen → Falcon3`)** are retired (all sparse/trigger gating hacks are now strictly banned). Retained solely as the audited record of completed `v2` Phase-A falsification runs (`Step 0`, `Falsifier A`, `Falsifier B`).
 
 > **Baseline Anchor:** `v1.0` (tag `v1.0`, frozen engine `SHA-256: 22ef57c9d196e12f…`) proved that closed-form cross-family rule compilation into 4 appended bias-free SwiGLU rows works zero-SGD across 4 pretraining families on two disjoint capabilities (`Cap-1` Geography and single-execution `Cap-2 BIO-RIPPLE`), with `0/722` out-of-domain locality breaks, `8/8` automatic shuffled-channel abstention, and bit-exact modular removal (`max |Δlogit| = 0.0`).
 >

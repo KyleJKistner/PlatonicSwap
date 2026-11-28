@@ -168,7 +168,9 @@ Both Post-GPU Council seats (**Gemini 4 Neon High** and **Astra 6.2 Ultra**) iss
 
 ---
 
-## 7. Next-Step Implication (`v5.2` Pivot)
+## 7. Historical Next-Step Implication (`v5.2` Pivot — *Superseded*)
+
+> **Status Note (2026-11-28):** The `v5.2` `Qwen2.5-7B → 1.5B` `L0` private-lane pivot below is **archived/superseded**; see **[`CURRENT_DIRECTION.md`](../CURRENT_DIRECTION.md)** for the active `Qwen3-1.7B → Qwen3-0.6B` All-Layer Closed-Form Transport & Interference Cancellation charter.
 
 Keep **G3 closed** for the tested late-layer-only linear readout recipe. Within the tested late-layer linear multi-tap adapter family (`L25–L27`), student-fed readout failed on `1.5B` (this motivates pivoting upstream rather than proving autonomous transfer impossible). *(Reproducibility note, Audit F25: the original `v5.1` run cached intermediate `.npz` tensors in `/tmp/pswap_v51_eval_cache_*.npz` outside git; the script now defaults to `experiments/cache/` via `PLATONICSWAP_CACHE_DIR`.)* The next-step hypothesis for `v5.2` is:
 1. Verify frozen sparse `L20_MLP` (`k=16/64`) + `L22_MLP` / `L22H1, L22H24, L23H11` multi-stage donor circuits with matched random-subset controls and binding-specific readout heads, and

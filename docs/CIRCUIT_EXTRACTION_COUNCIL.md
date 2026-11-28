@@ -1,4 +1,8 @@
-# PlatonicSwap Circuit-Extraction & Compilation Theory Council Synthesis
+# PlatonicSwap Circuit-Extraction & Compilation Theory Council Synthesis *(DIRECTION SUPERSEDED — EMPIRICAL RECORD RETAINED)*
+
+> **DIRECTIONAL STATUS UPDATE (2026-11-28):** See **[`CURRENT_DIRECTION.md`](../CURRENT_DIRECTION.md)** for active research constraints.  
+> - **Retained empirical findings (still directly relevant to `Qwen3-1.7B → 0.6B`):** `Exp 1–6` (`P_A @ V_B = 87.5%` QK-vs-V asymmetry, `q_norm`/`k_norm` `CV = 1.77` RoPE-pair shear, and the 3-term hooked-vs-compiled gap identity).  
+> - **Superseded directional verdicts (DO NOT FOLLOW):** The old constraints/verdicts in §§3–6 (*"defer MLP compilation"*, *"keep `B20..B27` bitwise frozen / insertion-only"*, *"Hard Stop on `Qwen3-1.7B → 0.6B` / pivot to Pythia-160m"*) applied ONLY to the old frozen-Zone-2 QK-only recipe and are **superseded** by All-Layer Closed-Form Transport & Interference Cancellation (`W_l + ΔW_l` across `L0..L27`, coupled `MLP_{l-1} → Attn_l → MLP_l`).
 
 > **Status:** Complete 6-Agent Read-Only Council + 6 Live `$0` Local M5 Pro MPS Experiments (`Exp 1` – `Exp 6`).
 > **Hardware / Budget:** `$0` Colab CUs spent (`1,172.48` CUs untouched); `eval` and `G_report` 100% sealed; ZERO Carbon model usage.
