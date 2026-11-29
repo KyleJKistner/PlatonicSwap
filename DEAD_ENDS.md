@@ -73,3 +73,14 @@ This file records every ruled-out or retired Qwen3 (`1.7B -> 0.6B`) mechanism an
   - Implemented `G3` (context-differential hook; omitted a document-paired bound): even the smallest dose *worsened* donor-to-recipient KL by **`+3.9%`** on Code and **`+21.4%`** on Prose (up to `+208%` at larger doses).
 - **Disposition:** **Stopped / closed for this implementation.**
 - **Reopening Condition:** Only if a true cross-validated CCA oracle or a materially different late-MLP mechanism first passes a task-informed positive control within `CodeKL, ProseKL <= 0.05`.
+
+---
+
+### 8. Zero-Polish SwiGLU-Triplet Transport via Paired-State Ridge Maps (Phase D Stage 3)
+- **Hypothesis:** Fit linear read/write maps between donor (`Qwen3-1.7B`, `d=2048`) and recipient (`Qwen3-0.6B`, `d=1024`) residual streams on paired `Q_T = 0` text, then copy the donor's most task-contrastive SwiGLU neurons into the recipient's frozen-base quiet lane with no further optimization.
+- **Measured Result (`results/phaseD_stage3_transport.json`):**
+  - Held-out `R²` of the maps was negative on nearly every layer `L8..L19` (`E_att −0.33..+0.18`, `E_mlp −0.47..+0.01`, `B_att −4.1..−1.6`, `B_mlp −25..−5`). The maps were fit on only `~2k` tokens (`16` code + `16` prose sequences) for `~2M`-parameter maps.
+  - Installing `256` transported triplets per layer collapsed the model: HOP2 `0.000`, `1-Hop 0.023`, `CodePPL 7.5×`, `ProsePPL 5.4×`. Broken-pairing control was worse (`167×`); wrong-source control less bad (`2.9×`).
+  - The same-model identity positive control showed max logit diff `0.25`, not exactly `0`.
+- **Disposition:** **Closed for this implementation.** The quiet-lane GN solver (Stage 1) remains the working path.
+- **Reopening Condition:** Only if (1) the identity control reaches `0.0` (or is proven to be pure bf16 rounding), and (2) maps fit on `≥ 50k` paired tokens (or a low-rank / CCA-restricted map) reach held-out `R² ≥ 0.5` on the selected reads and writes *before* any triplet install is scored.

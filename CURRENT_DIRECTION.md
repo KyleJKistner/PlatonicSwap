@@ -75,6 +75,16 @@ Following Phase A–C discovery probes (`results/phaseA_donor_mined_qt0.json`, `
 
 Every promoted Phase D arm must pass stock `Qwen3ForCausalLM` offline reload, zero runtime hooks, 100% bit-identical original base slices/buffers, and bit-exact tensor-slice rollback (`tests/test_phaseD_solver.py`).
 
+### Phase D outcome (2026-11-29, Colab L4, discovery `disc_128`; details in [`results/EXPERIMENTS_LOG.md`](results/EXPERIMENTS_LOG.md))
+
+| Stage | Verdict | Key numbers |
+| --- | --- | --- |
+| 1. Solver replay | **Pass.** The repaired GN v2 solver converges where Phase B stalled. | Head-only HOP2 lane `0.508/0.523/0.344/0.508` (`10KV/Flip/Both/9KV5s`) at `CodeKL 0.0030`; late-layer Caesar lane `0.167 → 0.375` at `CodeKL 0.0014`, `all_pass=True`. |
+| 2. Retention factorial | **Incomplete (2/4 arms, OOM on 24 GB).** NLL guard not shown to help. | Forward KL `0.562` `10KV` at `CodeKL 0.0027`; NLL guard `0.625` but `CodeKL 0.0355` (13×) and its guard never bound. Fisher-segment and generic-KD arms still need a ≥40 GB GPU. |
+| 3. Zero-polish transport | **Fail** (see [`DEAD_ENDS.md`](DEAD_ENDS.md) §8). | Held-out map `R² < 0` on nearly all layers; installed triplets push `CodePPL` to `7.5×`. |
+
+**Next:** (a) rerun Stage 2 on an A100/H100 with all 4 arms KL-matched to forward KL; (b) combine the GN v2 solver with the Phase B v2 `+MLP` lane (the strongest HOP2 arm so far, `Both 68/128`); (c) revisit attention-gap dreaming v2 (code/structure-seeded) only after (a)–(b).
+
 ---
 
 ## 5. Archival Provenance Lock (`v1.0`)

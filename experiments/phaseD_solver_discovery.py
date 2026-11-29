@@ -135,7 +135,8 @@ def eval_caesar_detailed(mod: Qwen3ForCausalLM, tok, items: Sequence[Dict[str, A
     letter_masses = []
     cond_margins = []
     term_hits = []
-    letter_ids = [tok.encode(ch, add_special_tokens=False)[-1] for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
+    # Caesar prompts end in " ->", so the answer token is space-prefixed (" F"), not bare ("F").
+    letter_ids = [tok.encode(" " + ch, add_special_tokens=False)[0] for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
     nl_id = tok.encode("\n", add_special_tokens=False)[-1]
     eos_id = tok.eos_token_id
 
@@ -147,7 +148,7 @@ def eval_caesar_detailed(mod: Qwen3ForCausalLM, tok, items: Sequence[Dict[str, A
         gen = mod.generate(**enc, max_new_tokens=4, do_sample=False, pad_token_id=tok.pad_token_id)
         for bi, item in enumerate(sub):
             tgt = item["target"].strip()
-            t_id = tok.encode(tgt, add_special_tokens=False)[-1]
+            t_id = tok.encode(" " + tgt, add_special_tokens=False)[0]
             p_letters = probs[bi, letter_ids]
             letter_masses.append(float(p_letters.sum().item()))
             p_tgt = float(probs[bi, t_id].item())
@@ -280,6 +281,15 @@ def verify_quiet_lane_deployment(mod: Qwen3ForCausalLM, mR: Qwen3ForCausalLM, to
     }
 
 
+def _free_gpu() -> None:
+    import gc
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    elif torch.backends.mps.is_available():
+        torch.mps.empty_cache()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stage", choices=["replay", "retention", "transport", "all"], default="all")
@@ -400,6 +410,10 @@ def main():
             res_c.model, mR, tok, os.path.join(args.out_dir, "ckpt_pd1_caesar"),
         )
         out_rec["results"]["PD1-CAESAR-ALT-GNv2"]["history"] = res_c.history
+        with open(os.path.join(args.out_dir, "phaseD_results.json"), "w") as f:
+            json.dump(out_rec, f, indent=2)
+        del res_c
+        _free_gpu()
 
         cfg_h = QGN.QuietLaneGNConfig(
             active_layers=tuple(range(8, 20)), edit_head_lane=True, edit_mlp_lane=False,
@@ -409,6 +423,8 @@ def main():
         res_h = QGN.compile_quiet_lane_gn_v2(m_init, mR, mD, cal_b, ret_with_1hg, BRIDGE7, cfg_h)
         _eval_arm("PD1-HOP2-HEAD-ALT-GNv2", res_h.model, range(8, 20))
         out_rec["results"]["PD1-HOP2-HEAD-ALT-GNv2"]["history"] = res_h.history
+        del res_h
+        _free_gpu()
 
     if args.stage in ("retention", "all"):
         print("\n=== STAGE 2: NLL-GUARD FACTORIAL ===", flush=True)
@@ -428,6 +444,8 @@ def main():
             )
             _eval_arm(tag, res_r.model, range(8, 20))
             out_rec["results"][tag]["history"] = res_r.history
+            del res_r
+            _free_gpu()
 
     if args.stage in ("transport", "all"):
         print("\n=== STAGE 3: ZERO-POLISH TRANSPORT PILOT ===", flush=True)
@@ -443,8 +461,12 @@ def main():
 
         m_tr0, _ = TI.install_swiglu_triplets(m_init, mR, mD, tmaps, sel_task, write_scale=1.0)
         _eval_arm("PD3-TR-MLP-0POLISH", m_tr0, range(8, 20))
+        del m_tr0
+        _free_gpu()
         m_tr_brk, _ = TI.install_swiglu_triplets(m_init, mR, mD, tmaps, sel_task, write_scale=1.0, break_pairing=True)
         _eval_arm("PD3-TR-MLP-BROKEN-PAIR", m_tr_brk, range(8, 20))
+        del m_tr_brk
+        _free_gpu()
         m_tr_wrg, _ = TI.install_swiglu_triplets(m_init, mR, mD, tmaps, sel_wrong, write_scale=1.0)
         _eval_arm("PD3-TR-MLP-WRONG-SRC", m_tr_wrg, range(8, 20))
 
