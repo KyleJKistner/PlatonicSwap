@@ -469,6 +469,29 @@ class TestFirewall(unittest.TestCase):
         self.assertFalse(v_bad_sha["release_pass"])
         self.assertFalse(v_bad_sha["gates"]["checkpoint_sha_matches_evaluated"])
 
+        # Empty one-hop dict MUST raise SealViolation (never silently return empty NI pass)
+        bad_1h = json.loads(json.dumps(H._jsonable(preds)))
+        bad_1h["GRAFT"]["HOP1_RETENTION_SEALED"] = {}
+        with self.assertRaises(H.SealViolation):
+            H.release_verdict(bad_1h, ok_rep, graft_checkpoint_sha="deadbeef", n_boot=500)
+
+        # Stripped CODE_SEALED doc_sources MUST raise SealViolation (never silently fall back to 64 chunks)
+        bad_src = json.loads(json.dumps(H._jsonable(preds)))
+        bad_src["GRAFT"]["CODE_SEALED"].pop("doc_sources", None)
+        with self.assertRaises(H.SealViolation):
+            H.release_verdict(bad_src, ok_rep, graft_checkpoint_sha="deadbeef", n_boot=500)
+
+        # load_predictions with expected_manifest MUST reject mismatched checkpoint SHA
+        d = tempfile.mkdtemp()
+        try:
+            p1 = os.path.join(d, "g.json")
+            H.save_predictions(p1, "GRAFT", preds["GRAFT"], "s1", checkpoint_sha="sha_real")
+            H.load_predictions([p1], expected_suite_sha="s1", expected_manifest={"GRAFT": "sha_real"})
+            with self.assertRaises(H.SealViolation):
+                H.load_predictions([p1], expected_suite_sha="s1", expected_manifest={"GRAFT": "sha_other"})
+        finally:
+            shutil.rmtree(d)
+
 
 # =====================================================================================================
 def _toy_qwen3(seed=0, layers=28, vocab=151936, tie=True, raw=False):

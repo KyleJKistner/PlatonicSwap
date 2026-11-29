@@ -6,7 +6,7 @@ This index classifies legacy `v1.0`–`v5.1`, Pythia, and retired modules so new
 
 ## Active `v2.1` Codebase (`Qwen3-1.7B -> Qwen3-0.6B` Deterministic Coupled GN)
 - [`platonicswap/deterministic_gn.py`](../../platonicswap/deterministic_gn.py) — Config-driven deterministic coupled damped Gauss-Newton (`GGN-CG`) compiler with left-pad-safe `bos_idx`, strict `kl_matched_alpha`, `shuffled_teacher` control, and zero-hook folding.
-- [`platonicswap/sealed_eval.py`](../../platonicswap/sealed_eval.py) — Frozen sealed suite generator/verifier, atomic canonical-arm `open_seal` ledger, file-clustered retention bootstrap, exact McNemar + 10k bootstrap + non-shrinking Holm-Bonferroni `compare_arms`, conservative per-endpoint `RAND`, combined `release_verdict`, and 12-gate `verify_standalone_checkpoint`.
+- [`platonicswap/sealed_eval.py`](../../platonicswap/sealed_eval.py) — Frozen sealed suite generator/verifier, atomic suite-bound canonical-arm `open_seal` ledger, enforced file-clustered retention bootstrap, exact McNemar + 10k bootstrap + non-shrinking Holm-Bonferroni `compare_arms`, conservative macro-mean & per-endpoint `RAND` helpers, combined `release_verdict`, and 12-gate `verify_standalone_checkpoint`.
 - [`experiments/run_hop2_gn.py`](../../experiments/run_hop2_gn.py) — Portable, self-contained CLI runner (`--mode dry-run|discovery|sealed`) with zero hardcoded scratch paths.
 - [`tests/test_deterministic_gn.py`](../../tests/test_deterministic_gn.py) & [`tests/test_sealed_eval.py`](../../tests/test_sealed_eval.py) — CPU unit and negative regression test suite (`python -m unittest discover -s tests -p 'test_*.py' -v`).
 

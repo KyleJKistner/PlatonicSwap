@@ -818,8 +818,9 @@ def compare_arms(preds: Dict[str, Dict[str, Any]], graft="GRAFT", baselines=DEFA
             if mbp:
                 raise SealViolation(f"strict compare_arms: baseline '{b}' missing primary endpoints {mbp}")
         for t in req_retention:
-            if t not in preds[graft] or "STOCK" not in preds or t not in preds["STOCK"]:
-                raise SealViolation(f"strict compare_arms: missing retention endpoint '{t}' for '{graft}' or 'STOCK'")
+            if (t not in preds[graft] or not _is_binary_split(preds[graft][t])
+                    or "STOCK" not in preds or t not in preds["STOCK"] or not _is_binary_split(preds["STOCK"][t])):
+                raise SealViolation(f"strict compare_arms: missing valid binary retention endpoint '{t}' for '{graft}' or 'STOCK'")
         used_baselines, used_primary = req_baselines, req_primary
     else:
         used_baselines = [b for b in req_baselines if b in preds]
@@ -853,7 +854,7 @@ def compare_arms(preds: Dict[str, Dict[str, Any]], graft="GRAFT", baselines=DEFA
         if t in preds[graft] and "STOCK" in preds and t in preds["STOCK"] and _is_binary_split(preds[graft][t]):
             ni[t] = noninferiority(corr(graft, t), corr("STOCK", t), ni_margin, n_boot, alpha, seed)
     expected_family = len(req_primary) * len(req_baselines)
-    ni_pass = all(v["noninferior"] for v in ni.values()) if req_retention else True
+    ni_pass = (len(ni) == len(req_retention) and all(v["noninferior"] for v in ni.values())) if req_retention else True
     out = {"graft": graft, "family_size": len(pv), "expected_family_size": expected_family,
            "alpha": alpha, "n_boot": n_boot, "arms": arms,
            "comparisons": [rows[k] for k in rows], "noninferiority_vs_STOCK": ni,
@@ -910,6 +911,10 @@ def release_verdict(
             raise SealViolation(f"release_verdict: graft missing full generic retention dict '{gs}'")
         r = preds[graft][gs]
         ci = retention_bootstrap(r, n_boot=n_boot, alpha=alpha, seed=seed)
+        if gs == "CODE_SEALED" and (ci["cluster_mode"] != "by_source_file" or ci["n_clusters"] < 10):
+            raise SealViolation(
+                f"release_verdict: CODE_SEALED requires file-clustered bootstrap (got mode={ci['cluster_mode']}, n_clusters={ci['n_clusters']})"
+            )
         ok_kl = float(r["kl_mean"]) <= max_kl
         ok_ppl = float(r["ppl_ratio"]) <= max_ppl
         ok_p99 = float(r["kl_p99"]) <= max_p99
@@ -1136,7 +1141,8 @@ def save_predictions(path, arm: str, preds: Dict[str, Any], suite_sha: str, chec
         json.dump(rec, f)
 
 
-def load_predictions(paths: Iterable[str], expected_suite_sha: Optional[str] = None) -> Dict[str, Dict[str, Any]]:
+def load_predictions(paths: Iterable[str], expected_suite_sha: Optional[str] = None,
+                     expected_manifest: Optional[Dict[str, str]] = None) -> Dict[str, Dict[str, Any]]:
     out = {}
     for p in paths:
         with open(p) as f:
@@ -1146,6 +1152,11 @@ def load_predictions(paths: Iterable[str], expected_suite_sha: Optional[str] = N
         arm = rec["arm"]
         if arm in out:
             raise SealViolation(f"{p}: duplicate arm '{arm}' across prediction files")
+        if expected_manifest is not None:
+            if arm not in expected_manifest:
+                raise SealViolation(f"{p}: arm '{arm}' not present in expected_manifest")
+            if rec.get("checkpoint_sha256") != expected_manifest[arm]:
+                raise SealViolation(f"{p}: arm '{arm}' checkpoint SHA mismatch vs manifest")
         out[arm] = {k: ({"correct": np.array(v["correct"], bool)} if isinstance(v, dict) and "correct" in v else v)
                     for k, v in rec["preds"].items()}
     return out

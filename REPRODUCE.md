@@ -16,28 +16,33 @@ python experiments/verify_audit_fixes.py
 ```
 
 Expected:
-- `tests/`: all unit and negative regression tests pass (left-pad BOS sink mask, exact GGN/CG determinism, strict `kl_matched_alpha` rejection, shuffled-teacher divergence, full retention dicts in `compare_arms` & `release_verdict`, strict missing-arm/endpoint rejection, conservative per-endpoint `RAND`, file-clustered code bootstrap, canonical-arm atomic `open_seal` ledger, and 12-gate offline-reloaded checkpoint + `uint16` rollback).
+- `tests/`: all unit and negative regression tests pass (left-pad BOS sink mask, exact GGN/CG determinism, strict `kl_matched_alpha` rejection, shuffled-teacher divergence, full retention dicts in `compare_arms` & `release_verdict`, strict missing-arm/endpoint/1-hop/file-cluster rejection, conservative macro-mean & per-endpoint `RAND`, file-clustered code bootstrap, canonical-arm suite-bound `open_seal` ledger, manifest SHA validation in `load_predictions`, and 12-gate offline-reloaded checkpoint + `uint16` rollback).
 - `run_hop2_gn.py --mode dry-run`: compiles a toy Qwen3 model on CPU, verifies 12/12 standalone checkpoint gates, reloads offline, and prints `RELEASE_PASS=True`.
 - `verify_audit_fixes.py`: confirms `5/5 PASS` (4 frozen `v1.0` SHA-256 digests + `results/socket_manifest.json` + `F19/F20/F21` library fixes).
 
-### 2. Discovery & One-Shot Sealed Evaluation (`Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`)
-Pin exact HuggingFace revisions with `--donor-revision` / `--recipient-revision` and pass `--local-only` once cached:
+### 2. Discovery & Sealed Evaluation (`Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`)
+Exact snapshots used in `results/hop2_sealed_v21/` (recorded from local HF cache):
+- Recipient `Qwen/Qwen3-0.6B` (`stock_state_dict_sha256 = e69c661ff20dfe982914a9b98524375d7760a8a7ce4555b73da817f3a6678d69`, HF snapshot `c1899de2`)
+- Donor `Qwen/Qwen3-1.7B` (`DONOR` state_dict SHA `ba701ff6...`, HF snapshot `70d244cc`)
+- Extra `Q_T = 0` WikiText-2 prose corpus passed via `--extra-qt0-jsonl` (`corpus_sha256 = 7e1fcc35f035531028e159638d0e2c7f5758685802277972351efbb249339a10`; the local WikiText-2 JSONL and frozen `sealed_suite_v1` JSON are regenerated deterministically via `platonicswap.sealed_eval.write_sealed_suite` and verified against `suite_sha256 = e02bd379a8290ab6e7304d5d7fbc26018e6fe8a7633da989231dde3412d763ce`).
 
 ```bash
 # Discovery evaluation (n=256 fresh per-item demos, keeps sealed suite closed)
 python experiments/run_hop2_gn.py \
   --mode discovery \
-  --cal-n 96 --demo-mode varied --up-start 8 \
-  --gn-steps 7 --cg-iters 10 --mu 0.3 --lam-kl 2.0 \
+  --cal-n 64 --demo-mode varied --up-start 8 \
+  --gn-steps 7 --cg-iters 10 --mu 0.3 --lam-kl 2.0 --kl-rtol 0.05 \
+  --extra-qt0-jsonl <path-to-qt0_wiki_corpus.jsonl> \
   --out-dir results/hop2_disc_v21
 
-# One-shot zero-retry sealed evaluation (run ONCE only after all discovery & repo gates pass)
+# Sealed evaluation matching results/hop2_sealed_v21/ (suite-bound ledger in --sealed-dir)
 python experiments/run_hop2_gn.py \
   --mode sealed \
   --sealed-dir <path-to-frozen-sealed_suite_v1> \
   --expected-suite-sha e02bd379a8290ab6e7304d5d7fbc26018e6fe8a7633da989231dde3412d763ce \
-  --cal-n 96 --demo-mode varied --up-start 8 \
-  --gn-steps 7 --cg-iters 10 --mu 0.3 --lam-kl 2.0 \
+  --extra-qt0-jsonl <path-to-qt0_wiki_corpus.jsonl> \
+  --cal-n 64 --demo-mode varied --up-start 8 \
+  --gn-steps 7 --cg-iters 10 --mu 0.3 --lam-kl 2.0 --kl-rtol 0.05 \
   --out-dir results/hop2_sealed_v21
 ```
 

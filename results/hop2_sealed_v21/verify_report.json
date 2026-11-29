@@ -1,0 +1,97 @@
+{
+  "all_pass": true,
+  "checkpoint_files": {
+    "chat_template.jinja": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8",
+    "config.json": "e0d3e989deca8275d71349813faa8877391a004fd4eafa14efd3ceb8504bac99",
+    "generation_config.json": "9b2b1bd8fa2397870718d6ebcbdd8c99bc7e684162e5dc3da93f16f589e49625",
+    "model.safetensors": "1fb112ec5ede644433180266152d9054245d2f23f9998ac943049e7fa55c24c5",
+    "tokenizer.json": "79cb3c783570f1b8fe73b9ed530ae50cae9ce4b6344c0b5edefc50478847eaa4",
+    "tokenizer_config.json": "04b1682c59acbd057f4c9072297faa73d56fc9de053094c659cdb4c464f58f86"
+  },
+  "checks": {
+    "config_architectures": [
+      "Qwen3ForCausalLM"
+    ],
+    "config_auto_map": null,
+    "custom_code_files": [],
+    "in_memory_class": "Qwen3ForCausalLM",
+    "in_memory_hooks": {
+      "backward": 0,
+      "backward_pre": 0,
+      "forward": 0,
+      "forward_pre": 0,
+      "global": 0,
+      "hf_hook": 0,
+      "instance_forward_override": 0,
+      "total": 0
+    },
+    "reapply": {
+      "ok": true,
+      "sha_mismatches": []
+    },
+    "reapply_vs_edited_bits": {
+      "max_bit_diff": 0,
+      "n_tensors": 311,
+      "n_tensors_differing": 0
+    },
+    "reload_class": "Qwen3ForCausalLM",
+    "reload_class_is_stock": true,
+    "reload_hooks": {
+      "backward": 0,
+      "backward_pre": 0,
+      "forward": 0,
+      "forward_pre": 0,
+      "global": 0,
+      "hf_hook": 0,
+      "instance_forward_override": 0,
+      "total": 0
+    },
+    "reload_n_state_dict_tensors": 311,
+    "reload_non_stock_module_classes": [],
+    "reload_vs_inmemory_bits": {
+      "max_bit_diff": 0,
+      "n_tensors": 311,
+      "n_tensors_differing": 0
+    },
+    "reload_vs_inmemory_buffers": {
+      "mismatches": [],
+      "n_buffers": 2
+    },
+    "reload_vs_inmemory_max_abs_logit_diff": 0.0,
+    "rollback_apply": {
+      "ok": true,
+      "sha_mismatches": []
+    },
+    "rollback_state_dict_sha256_matches_stock": true,
+    "rollback_vs_stock_bits": {
+      "max_bit_diff": 0,
+      "n_tensors": 311,
+      "n_tensors_differing": 0
+    },
+    "rollback_vs_stock_max_abs_logit_diff": 0.0
+  },
+  "delta": {
+    "delta_file_bytes": 118789898,
+    "delta_file_sha256": "24406f105c35fb857e7a980da7689b7a2d7afe9136274b8e9fb29091175ba7c6",
+    "n_changed": 46,
+    "n_state_dict_tensors": 311,
+    "nnz_total": 19917709
+  },
+  "edited_state_dict_sha256": "41f8b650de5210413d4f369e3dbdaefd60d10121f2e44357230ee9e98a80dfe2",
+  "gates": {
+    "buffers_match": true,
+    "class_exact": true,
+    "config_clean": true,
+    "n_tensors": true,
+    "no_custom_modules": true,
+    "reapply_bit_exact": true,
+    "reload_bit_exact": true,
+    "reload_logits_exact": true,
+    "rollback_bit_exact": true,
+    "rollback_logits_exact": true,
+    "rollback_sha_chain": true,
+    "zero_hooks": true
+  },
+  "out_dir": "/content/work/sealed_v21_out/ckpt_graft",
+  "stock_state_dict_sha256": "e69c661ff20dfe982914a9b98524375d7760a8a7ce4555b73da817f3a6678d69"
+}

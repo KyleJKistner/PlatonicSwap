@@ -56,7 +56,7 @@ This file records every ruled-out or retired Qwen3 (`1.7B -> 0.6B`) mechanism an
   - `B1` (High-Load 2-Hop Words — excited a *larger* L16 attention gap than `HOP2` itself, yet moved `HOP2` `L16` mass only `0.14 -> 0.20` vs. `0.45` for `ARM-A`): `0.297`
   - `B2` (Random-ID Chains): `0.266`
   - `B3` (WikiText + Code): `0.156`
-  - Executed `B4` (Multi-delimiter Word Chains): `0.188`
+  - Executed `B4` (Multi-delimiter Word Chains, run with `GN4` / 4 steps in `task-8038`): `0.188`
   - *(Note: Council v5 also proposed a distinct single-token, colon-free `B4` arm that was not executed; do not attribute the executed word-arm `0.188` outcome to that unexecuted proposal.)*
   - Earlier linear/Procrustes/Olsson/Python-dict/English-entity `Q_T = 0` fits also stayed at `0.04–0.31`.
 - **Disposition:** **Closed for `HOP2` in this cycle.** Supports the *excitation × alignment hypothesis* (generic corpora can fail via both excitation gap and Jacobian/role misalignment).

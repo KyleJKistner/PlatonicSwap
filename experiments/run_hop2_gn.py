@@ -10,9 +10,10 @@ Enforces every Astra 6.2 Ultra pre-seal gate:
   4. GRAFT is saved as a standalone vanilla `Qwen3ForCausalLM` checkpoint, verified across ALL 12 gates of
      `verify_standalone_checkpoint` (never catching/swallowing errors), and evaluated strictly from its
      OFFLINE RELOAD (`local_files_only=True`).
-  5. Sealed mode uses an immutable arm->checkpoint manifest and atomic, canonical-arm `open_seal` ledger
-     (no `run_tag:` bypasses), conservative per-endpoint 8-seed `RAND` baseline, file-clustered code
-     retention bootstrap, and the single combined `release_verdict`.
+  5. Sealed mode binds the immutable arm->checkpoint manifest and atomic canonical-arm `open_seal` ledger
+     to the sealed suite directory (refusing to overwrite an existing manifest), uses the conservative
+     macro-mean strongest-overall 8-seed `RAND` baseline (also reporting per-endpoint maxima), file-clustered
+     code retention bootstrap, and the single combined `release_verdict`.
 
 Usage:
   CPU dry-run (clean checkout verification, ~15s, no HF downloads):
@@ -290,7 +291,9 @@ def main(argv=None) -> int:
     os.makedirs(args.out_dir, exist_ok=True)
     preds_dir = os.path.join(args.out_dir, "preds")
     ck_dir = os.path.join(args.out_dir, "ckpt_graft")
-    ledger_path = os.path.join(args.out_dir, "sealed_ledger.jsonl")
+    # Suite-bound ledger in sealed mode so zero-retry cannot be bypassed by changing --out-dir
+    ledger_dir = os.path.abspath(args.sealed_dir) if (args.mode == "sealed" and args.sealed_dir) else args.out_dir
+    ledger_path = os.path.join(ledger_dir, "sealed_ledger.jsonl")
     manifest_path = os.path.join(args.out_dir, "arm_manifest.json")
     os.makedirs(preds_dir, exist_ok=True)
 
@@ -398,7 +401,7 @@ def main(argv=None) -> int:
         del r, mod, rel
         GN.free_cache(torch.device(dev))
 
-    with open(manifest_path, "w") as f:
+    with open(manifest_path, "x" if args.mode == "sealed" else "w") as f:
         json.dump({"suite_sha256": suite_sha, "corpus_sha256": corpus_sha, "arms": arm_manifest}, f, indent=2, sort_keys=True)
 
     # Evaluate every arm strictly from immutable manifest + offline reload
@@ -429,7 +432,7 @@ def main(argv=None) -> int:
         GN.free_cache(torch.device(dev))
 
     paths = [os.path.join(preds_dir, f) for f in sorted(os.listdir(preds_dir)) if f.startswith("preds_")]
-    P_all = H.load_predictions(paths, expected_suite_sha=suite_sha)
+    P_all = H.load_predictions(paths, expected_suite_sha=suite_sha, expected_manifest=arm_manifest)
     rand_arms = [f"RAND-s{s}-KLM" for s in DEFAULT_RAND_SEEDS]
     P_all["RAND"], rand_meta = H.conservative_rand_baseline(P_all, rand_arms, H.HOP2_PRIMARY)
     verdict = H.release_verdict(P_all, rep, graft="GRAFT", graft_checkpoint_sha=graft_sha)
