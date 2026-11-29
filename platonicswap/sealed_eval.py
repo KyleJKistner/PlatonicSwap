@@ -741,17 +741,22 @@ def _is_binary_split(val: Any) -> bool:
 
 
 def conservative_rand_baseline(preds: Dict[str, Dict[str, Any]], rand_arms: Sequence[str],
-                               endpoints: Sequence[str] = HOP2_PRIMARY) -> Tuple[Dict[str, Any], Dict[str, Any]]:
-    """Build a conservative per-endpoint worst-case RAND baseline across all seeded RAND arms.
-    Never selects RAND by 10KV alone: for every endpoint, takes the highest-scoring RAND seed on that endpoint."""
+                               endpoints: Sequence[str] = HOP2_PRIMARY,
+                               mode: str = "strongest_overall") -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Build a conservative RAND baseline across all seeded KL-matched RAND arms (never 10KV-only).
+    - mode='strongest_overall' (default): selects the single strongest real RAND checkpoint by macro-mean
+      accuracy across ALL declared primary endpoints (avoids stitching different models per endpoint while
+      still taking the max across all 8 seeds), and logs per-endpoint maxima + full 8-seed summary.
+    - mode='per_endpoint_max': selects the highest-scoring RAND seed independently on each endpoint."""
     rand_arms = list(rand_arms)
     if not rand_arms:
         raise SealViolation("conservative_rand_baseline requires at least one RAND arm")
     missing_arms = [a for a in rand_arms if a not in preds]
     if missing_arms:
         raise SealViolation(f"missing RAND arms: {missing_arms}")
-    out: Dict[str, Any] = {}
-    meta: Dict[str, Any] = {"rand_arms": rand_arms, "selected_by_endpoint": {}, "per_endpoint_accs": {}}
+    if mode not in ("strongest_overall", "per_endpoint_max"):
+        raise ValueError(f"unsupported mode: {mode}")
+    per_ep: Dict[str, Dict[str, float]] = {}
     for ep in endpoints:
         accs = {}
         for a in rand_arms:
@@ -760,10 +765,24 @@ def conservative_rand_baseline(preds: Dict[str, Dict[str, Any]], rand_arms: Sequ
             v = preds[a][ep]
             c = np.asarray(v["correct"] if isinstance(v, dict) else v, bool)
             accs[a] = float(c.mean())
-        best = max(rand_arms, key=lambda a: (accs[a], a))
-        out[ep] = preds[best][ep]
-        meta["selected_by_endpoint"][ep] = {"arm": best, "acc": accs[best]}
-        meta["per_endpoint_accs"][ep] = accs
+        per_ep[ep] = accs
+    macro_means = {a: float(np.mean([per_ep[ep][a] for ep in endpoints])) for a in rand_arms}
+    best_overall = max(rand_arms, key=lambda a: (macro_means[a], a))
+    out: Dict[str, Any] = {}
+    selected_by_ep = {}
+    for ep in endpoints:
+        best_ep = max(rand_arms, key=lambda a: (per_ep[ep][a], a))
+        chosen = best_overall if mode == "strongest_overall" else best_ep
+        out[ep] = preds[chosen][ep]
+        selected_by_ep[ep] = {"arm": chosen, "acc": per_ep[ep][chosen],
+                              "endpoint_max_arm": best_ep, "endpoint_max_acc": per_ep[ep][best_ep]}
+    meta = {
+        "mode": mode, "rand_arms": rand_arms,
+        "strongest_overall_arm": best_overall, "strongest_overall_macro_mean": macro_means[best_overall],
+        "macro_means": macro_means,
+        "mean_by_endpoint": {ep: float(np.mean(list(per_ep[ep].values()))) for ep in endpoints},
+        "selected_by_endpoint": selected_by_ep, "per_endpoint_accs": per_ep,
+    }
     return out, meta
 
 

@@ -442,9 +442,12 @@ class TestFirewall(unittest.TestCase):
             "HOP2_PAIRED_BOTH": {"correct": u_map["HOP2_PAIRED_BOTH"] < 0.20},
             "HOP2_9KV_5s_SEALED": {"correct": u_map["HOP2_9KV_5s_SEALED"] < 0.30},
         }
-        preds["RAND"], rmeta = H.conservative_rand_baseline(preds, ["RAND-s101", "RAND-s102"], H.HOP2_PRIMARY)
+        preds["RAND"], rmeta = H.conservative_rand_baseline(preds, ["RAND-s101", "RAND-s102"], H.HOP2_PRIMARY, mode="per_endpoint_max")
         self.assertEqual(rmeta["selected_by_endpoint"]["HOP2_10KV_SEALED"]["arm"], "RAND-s101")
         self.assertEqual(rmeta["selected_by_endpoint"]["HOP2_EDGE_FLIP_SEALED"]["arm"], "RAND-s102")
+        r_ov, rmeta_ov = H.conservative_rand_baseline(preds, ["RAND-s101", "RAND-s102"], H.HOP2_PRIMARY, mode="strongest_overall")
+        self.assertEqual(rmeta_ov["strongest_overall_arm"], "RAND-s102")
+        self.assertIn("HOP2_10KV_SEALED", r_ov)
 
         ok_rep = {"all_pass": True, "edited_state_dict_sha256": "deadbeef"}
         v_ok = H.release_verdict(preds, ok_rep, graft_checkpoint_sha="deadbeef", n_boot=1000)
