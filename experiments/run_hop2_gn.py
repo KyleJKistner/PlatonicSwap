@@ -104,22 +104,26 @@ def build_generic_fit_texts(n_ret: int = 32, n_km: int = 32, n_val_code: int = 4
                             extra_jsonl: Optional[str] = None) -> Tuple[List[str], List[str], List[str]]:
     """Strict Q_T=0 generic texts disjoint from CODE_SEALED and PROSE_SEALED."""
     stdlib = sysconfig.get_paths()["stdlib"]
-    pool: List[str] = []
-    for rel in H.DISCOVERY_CODE_MODS:
+    fit_pool: List[str] = []
+    for rel in H.DISCOVERY_MODS_FIT:
         p = os.path.join(stdlib, rel)
         if os.path.isfile(p):
-            pool.extend(c for c in H._code_chunks_from_file(p) if H.is_clean(c) and len(c) >= 120)
+            fit_pool.extend(c for c in H._code_chunks_from_file(p) if H.is_clean(c) and len(c) >= 120)
+    val_pool: List[str] = []
+    for rel in H.DISCOVERY_MODS_VAL:
+        p = os.path.join(stdlib, rel)
+        if os.path.isfile(p):
+            val_pool.extend(c for c in H._code_chunks_from_file(p) if H.is_clean(c) and len(c) >= 120)
     rng = random.Random(20261128)
-    rng.shuffle(pool)
-    val_code = pool[:n_val_code]
-    fit_pool = list(pool[n_val_code:])
+    rng.shuffle(val_pool)
+    val_code = val_pool[:n_val_code]
     if extra_jsonl and os.path.isfile(extra_jsonl):
         with open(extra_jsonl) as f:
             for line in f:
                 tx = json.loads(line).get("text", "")
                 if tx and H.is_clean(tx):
                     fit_pool.append(tx)
-                if len(fit_pool) >= (n_ret + n_km + 64):
+                if len(fit_pool) >= (n_ret + n_km + 256):
                     break
     rng.shuffle(fit_pool)
     need = n_ret + n_km
