@@ -9,3 +9,5 @@ cache/
 *.safetensors
 .DS_Store
 *.log
+phase*_out/
+ckpt_*/

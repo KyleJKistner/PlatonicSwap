@@ -60,6 +60,23 @@ All sealed gates are enforced atomically by `platonicswap.sealed_eval.release_ve
 
 ---
 
-## 4. Archival Provenance Lock (`v1.0`)
+## 4. Active Next Phase: Phase D (Astra 6.2 Ultra Audited Solver Roadmap)
+
+Following Phase A–C discovery probes (`results/phaseA_donor_mined_qt0.json`, `results/phaseB_quiet_lane_v1.json`, `results/phaseB_quiet_lane_v2.json`, `results/phaseC_datafree_dreaming.json`) and Astra 6.2 Ultra's independent review of the quiet-lane solver ([`audits/phaseD_astra_solver_review.md`](audits/phaseD_astra_solver_review.md)), discovery continues strictly outside `sealed_suite_v1` in three gated stages driven by [`experiments/phaseD_solver_discovery.py`](experiments/phaseD_solver_discovery.py):
+
+1. **Stage 1 — Solver Replay & Numerical Repair ([`platonicswap/quiet_lane_gn.py`](platonicswap/quiet_lane_gn.py)):**
+   - Replace BF16 finite-difference JVPs and conflated ridge/damping with compact active-slice parameterization (`ActiveSliceLinear`), FP32 eager forward-AD JVPs paired with exact VJPs (`exact_ggn_vp`), separated fixed ridge $\gamma$ vs. positive LM damping $\tau$, block-Jacobi PCG, trust-region $\rho$-ratio acceptance with folded-BF16 feasibility verification, masked/source-balanced SVD initialization (`collect_masked_layer_inputs`), and alternating `O/down` → `in` → `coupled` scheduling.
+   - Replay step 1 → step 2 on the stalled Phase B arms (`PB-HOP2-HEAD-ONLY` and `PB-CAESAR-SIMULTANEOUS`), reporting Caesar letter mass, conditional letter margin, and newline/EOS termination separately.
+2. **Stage 2 — One-Sided NLL-Guard Factorial & Format×Computation Ablation ([`platonicswap/retention_objectives.py`](platonicswap/retention_objectives.py)):**
+   - Replace symmetric/recipient-anchored KL penalty with a one-sided per-group observed-text NLL regression guard (`nll_guard`, keeping real stdlib source-file clusters separate from prose and `1hop_guard`), plus exact PSD curvatures for `donor_kl_guard`, finite-segment `fisher_segment`, and `generic_kd`.
+   - Run the 5-arm factorial (`ARM_A` coherent + NLL guard, `ARM_B` shuffled + NLL guard, `ARM_C` coherent + donor guard/segment, `ARM_D` shuffled + donor signal, `ARM_E` no task supervision + generic donor KD) alongside a **format × computation** write-ablation diagnostic across English and Python 2-hop vs. 1-hop probes.
+3. **Stage 3 — Zero-Polish SwiGLU-Triplet & GQA Transport Pilot ([`platonicswap/transport_init.py`](platonicswap/transport_init.py)):**
+   - Fit masked, source-balanced paired-state ridge read maps ($E_{\text{att}}, E_{\text{mlp}}$) and independent write maps ($B_{\text{att}}, B_{\text{mlp}}$, never assuming $B = E^T$), validate held-out $R^2$ on selected reads/writes, verify same-model identity-map recovery (uncached and KV-cached), and score literal zero-polish SwiGLU-triplet and intact RoPE GQA-group transplants against triplet-permutation, broken-pairing, wrong-source, and quiet-SVD GN-only controls.
+
+Every promoted Phase D arm must pass stock `Qwen3ForCausalLM` offline reload, zero runtime hooks, 100% bit-identical original base slices/buffers, and bit-exact tensor-slice rollback (`tests/test_phaseD_solver.py`).
+
+---
+
+## 5. Archival Provenance Lock (`v1.0`)
 
 The archival verifier [`experiments/verify_audit_fixes.py`](experiments/verify_audit_fixes.py) enforces byte-exact SHA-256 locks on **4 frozen `v1.0` files** (`experiments/platonic_organ_engine.py`, `experiments/bio_ripple_sealed.py`, `results/results_cap1_channel_pushforward.json`, `results/results_bio_ripple_sealed.json`) plus the existence check for [`results/socket_manifest.json`](results/socket_manifest.json) (5 checks total). Never modify or relocate those archival files.

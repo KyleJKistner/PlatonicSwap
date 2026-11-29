@@ -16,7 +16,7 @@ python experiments/verify_audit_fixes.py
 ```
 
 Expected:
-- `tests/`: all unit and negative regression tests pass (left-pad BOS sink mask, exact GGN/CG determinism, strict `kl_matched_alpha` rejection, shuffled-teacher divergence, full retention dicts in `compare_arms` & `release_verdict`, strict missing-arm/endpoint/1-hop/file-cluster rejection, conservative macro-mean & per-endpoint `RAND`, file-clustered code bootstrap, canonical-arm suite-bound `open_seal` ledger, manifest SHA validation in `load_predictions`, and 12-gate offline-reloaded checkpoint + `uint16` rollback).
+- `tests/`: all 51 CPU unit and negative regression tests pass (left-pad BOS sink mask, exact GGN/CG determinism, strict `kl_matched_alpha` rejection, shuffled-teacher divergence, full retention dicts in `compare_arms` & `release_verdict`, strict missing-arm/endpoint/1-hop/file-cluster rejection, conservative macro-mean & per-endpoint `RAND`, file-clustered code bootstrap, canonical-arm suite-bound `open_seal` ledger, manifest SHA validation in `load_predictions`, 12-gate offline-reloaded checkpoint + `uint16` rollback, and Phase D exact JVP/VJP adjoint, GGN symmetry, zero-grad step-0 blocks, one-sided NLL guard PSD curvature, alternating GN replay, and SwiGLU/GQA identity-map transport tests in `tests/test_phaseD_solver.py`).
 - `run_hop2_gn.py --mode dry-run`: compiles a toy Qwen3 model on CPU, verifies 12/12 standalone checkpoint gates, reloads offline, and prints `RELEASE_PASS=True`.
 - `verify_audit_fixes.py`: confirms `5/5 PASS` (4 frozen `v1.0` SHA-256 digests + `results/socket_manifest.json` + `F19/F20/F21` library fixes).
 
@@ -44,6 +44,16 @@ python experiments/run_hop2_gn.py \
   --cal-n 64 --demo-mode varied --up-start 8 \
   --gn-steps 7 --cg-iters 10 --mu 0.3 --lam-kl 2.0 --kl-rtol 0.05 \
   --out-dir results/hop2_sealed_v21
+```
+
+### 3. Phase D Discovery Suite (Strictly Discovery-Only — `sealed_suite_v1` Remains Closed)
+Run the Astra-audited Phase D solver stages (`replay`, `retention`, `transport`, or `all`) on GPU/MPS; `sealed_suite_v1` is never opened or touched:
+
+```bash
+python experiments/phaseD_solver_discovery.py --stage replay --local-only --out-dir phaseD_out
+python experiments/phaseD_solver_discovery.py --stage retention --local-only --out-dir phaseD_out
+python experiments/phaseD_solver_discovery.py --stage transport --local-only --out-dir phaseD_out
+python experiments/phaseD_solver_discovery.py --stage all --local-only --out-dir phaseD_out
 ```
 
 ---
