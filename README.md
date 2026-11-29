@@ -2,7 +2,7 @@
 
 **Cross-Model Activation Transfer & Standalone "Platonic Organs"**
 
-> **Active Research Direction (2026-11-28):** See **[`CURRENT_DIRECTION.md`](CURRENT_DIRECTION.md)** for the current charter (**Big → Small `Qwen3-1.7B → Qwen3-0.6B` All-Layer Closed-Form Transport & Interference Cancellation**, reversible `W_l + ΔW_l` across `L0..L27`, coupled `MLP_{l-1} → Attn_l → MLP_l`, organic generic preservation). The sections below preserve the audited **`v1.0`–`v5.1` & Pythia historical record** and locked `v1.0` SHA-256 provenance.
+> **Active Research Direction (`v2.1`, 2026-11-28):** See **[`CURRENT_DIRECTION.md`](CURRENT_DIRECTION.md)** for the versioned active charter (**Big → Small `Qwen3-1.7B → Qwen3-0.6B` Deterministic Coupled Gauss-Newton Routing Organ**, zero AdamW, zero gating, zero query answer labels, standalone offline-reloaded `Qwen3ForCausalLM`, bit-exact `uint16` rollback), **[`DEAD_ENDS.md`](DEAD_ENDS.md)** for ruled-out Qwen3 paths & reopening conditions, **[`results/EXPERIMENTS_LOG.md`](results/EXPERIMENTS_LOG.md)** for discovery/sealed run logs, and **[`docs/archive/INDEX.md`](docs/archive/INDEX.md)** for historical `v1.0`–`v5.1` / Pythia classification. The sections below preserve the audited **`v1.0`–`v5.1` & Pythia historical record** and locked `v1.0` SHA-256 provenance.
 
 PlatonicSwap originally investigated and extended Stanford Hazy Research's *Plato's Key* across **5 ungated base LLMs spanning 4 pretraining families, 3 HuggingFace architecture classes, and 3 hidden widths** (`Qwen2.5-3B` D=2048, `Qwen2.5-1.5B` D=1536, `SmolLM2-1.7B` D=2048 [`LlamaForCausalLM`], `Granite-3.1-2B` L=40 D=2048 `rm=0.22` [`GraniteForCausalLM`], and `Falcon3-3B` D=3072 [`LlamaForCausalLM`]; **3 cross-family recipients and 1 intra-family recipient** from donor `Qwen2.5-3B`), all reproducible on a single local 48 GB Apple Silicon workstation.
 
@@ -64,7 +64,7 @@ All `v1.0` tables and numbers below are generated programmatically from the 24 c
 
 ## Pillar 2 — Frozen Channel-Pushforward Native SwiGLU Platonic Organs
 
-### Construction (`platonicswap/platonic_organ_engine.py`, `SHA-256: 22ef57c9…`)
+### Construction (`experiments/platonic_organ_engine.py`, frozen `v1.0` `SHA-256: 22ef57c9…`; patched `v1.0.1` library in `platonicswap/platonic_organ_engine.py`)
 Parameterized by **three declared statistical tolerances** (`alpha = 0.002`, `alpha_neg = 0.03`, `delta = 0.02`) plus **three frozen abstention thresholds** (`R²_chan,ev <= 0`, `r_dir <= 0.25`, `a_emp <= 0.15`):
 1. **Task-Blind Universal Channels:** Ledoit-Wolf generative read channel $G = \Sigma_{BA}\Sigma_{AA,\text{LW}}^{-1}$ on 300 multi-register unlabeled passages (strict 50/50 residual split for $N_{\text{LW}}$ vs. untouched conformal calibration) + smooth parameter-free Cauchy-weighted Stiefel SVD write bridge on 1,200 task-blind short-context declarative concept tokens + exact architectural residual-multiplier inversion $W_{d,B} = \frac{1}{\mathrm{rm}_B} M_{\text{out}} W_{d,A}$.
 2. **Exact 2-Constraint KKT Direction + Conformal Digital Compilation:** Enforces a mandatory frame-counterbalance certificate (`frame_only_auroc == 0.5000`), solves the closed-form 2-constraint KKT QP, sets real-B conformal thresholds (`t1 = Q_{1-alpha}(X_{B,ev} w_c)`, `t2 = t1 + Std`), analytic SiLU sharpness `beta = 0.27846454 / (delta * Std)`, and pure digital BOS-nulled bias-free SwiGLU rows (`2` rows per rule = `4` rows total).
@@ -125,11 +125,15 @@ Parameterized by **three declared statistical tolerances** (`alpha = 0.002`, `al
 ---
 
 ## Repository Layout
-- [`CURRENT_DIRECTION.md`](CURRENT_DIRECTION.md) — **Active research charter & constraints** (supersedes historical roadmaps in `V2_ROADMAP.md` and `docs/V*.md`).
-- `platonicswap/` — Core modules (`platonic_organ_engine.py`, `gated_side_module.py`, `maps.py`, `systems.py`, `extract_and_baseline.py`, `dataset.py`).
-- `experiments/` — Reproducible Pillar 1–4 scripts, `run_referee_controls.py`, and `build_repo_tables.py`.
-- `data/` — Benchmark datasets (`dataset.json`, `dataset_2hop.json`).
-- `results/` — All 24 audited JSON artifacts, `socket_manifest.json`, CSV trial ledgers, and [`master_audited_results.md`](results/master_audited_results.md).
+- [`CURRENT_DIRECTION.md`](CURRENT_DIRECTION.md) — **Active `v2.1` research charter & predeclared sealed release gates**.
+- [`DEAD_ENDS.md`](DEAD_ENDS.md) — **Ruled-out Qwen3 approaches, measured results, and explicit reopening conditions**.
+- [`results/EXPERIMENTS_LOG.md`](results/EXPERIMENTS_LOG.md) — **Run-level Qwen3 discovery and sealed ledger**.
+- [`docs/archive/INDEX.md`](docs/archive/INDEX.md) — **Classification of archival `v1.0`–`v5.1`, Pythia, and retired modules** (including retired `gated_side_module.py`).
+- `platonicswap/` — Active `v2.1` core modules ([`deterministic_gn.py`](platonicswap/deterministic_gn.py), [`sealed_eval.py`](platonicswap/sealed_eval.py)) alongside archival `v1.0`–`v5` library modules (`platonic_organ_engine.py`, `maps.py`, `systems.py`, `extract_and_baseline.py`, `dataset.py`).
+- `experiments/` — Active portable CLI runner ([`run_hop2_gn.py`](experiments/run_hop2_gn.py)), archival provenance verifier ([`verify_audit_fixes.py`](experiments/verify_audit_fixes.py)), and historical Pillar 1–4 / `v2`–`v5.1` scripts.
+- `tests/` — CPU unit & negative regression test suite (`test_deterministic_gn.py`, `test_sealed_eval.py`).
+- `data/` — Archival benchmark datasets (`dataset.json`, `dataset_2hop.json`).
+- `results/` — Active `EXPERIMENTS_LOG.md`, 24 audited `v1.0` JSON artifacts, `socket_manifest.json`, and [`master_audited_results.md`](results/master_audited_results.md).
 - `audits/` — Round 1 4-model independent council reviews and synthesis.
-- `docs/` — 24 full-text reference papers (`papers/*.md`), `bibliography.bib`, [`COUNCIL_SYNTHESIS.md`](docs/COUNCIL_SYNTHESIS.md), and [`V1_CLOSEOUT_COUNCIL_R2.md`](docs/V1_CLOSEOUT_COUNCIL_R2.md).
-- [`REPRODUCE.md`](REPRODUCE.md) & [`requirements-lock.txt`](requirements-lock.txt) — Exact setup, CPU verification gate, and MPS reproduction commands.
+- `docs/` — Archive index (`archive/INDEX.md`), 24 full-text reference papers (`papers/*.md`), `bibliography.bib`, and historical memos.
+- [`REPRODUCE.md`](REPRODUCE.md) & [`requirements-lock.txt`](requirements-lock.txt) — Separated current (`v2.1`) and archival (`v1.0`) reproduction commands.

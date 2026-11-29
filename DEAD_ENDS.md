@@ -1,0 +1,75 @@
+# Qwen3 Dead-Ends & Negative-Proof Register
+
+This file records every ruled-out or retired Qwen3 (`1.7B -> 0.6B`) mechanism and calibration regime so future agents do not repeat failed experiments. Each entry states the exact hypothesis, model pair, measured result, control, disposition, and explicit reopening condition.
+
+---
+
+### 1. Sparse Gates, Trigger Switches, Squelch Circuits & Deadzone Biases
+- **Hypothesis:** Gate a donor side-module or activation patch so it fires only on target prompts while remaining silent on generic text.
+- **Model Pair:** All pairs (historical `v1.0`–`v5.1` and `Qwen3-1.7B -> 0.6B`).
+- **Disposition:** **Banned by design charter** ([`CURRENT_DIRECTION.md`](CURRENT_DIRECTION.md), [`V2_ROADMAP.md`](V2_ROADMAP.md)). Historical `platonicswap/gated_side_module.py` is retained strictly as an archived comparison foil (see [`docs/archive/INDEX.md`](docs/archive/INDEX.md)).
+- **Reopening Condition:** None for v1/v2 standalone vanilla organs.
+
+---
+
+### 2. Repeated Rank-1024 Residual Compression & `HEX2DEC` Direct Slot Transplant
+- **Hypothesis:** Compress `Qwen3-1.7B` (`d = 2048`) residual streams linearly into `d = 1024` across layers, or directly transplant donor `HEX2DEC` MLP/head slots into `Qwen3-0.6B`.
+- **Model Pair:** `Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`.
+- **Measured Result:** Repeated rank-1024 projections inside the donor collapsed all three benchmarks: **`HEX2DEC = 0/64`**, **`Caesar +3 = 0/24`**, **`HOP2 = 0/64`**. For `HEX2DEC`, the measured donor subcircuit budget was ~`1,024` neurons/layer and `64/152` groups against ~`256` releasable neurons and `~1` group/layer in `0.6B` at already material KL cost.
+- **Disposition:** **Retired** (hard linear-channel compression wall for arbitrary lossless `2048 -> 1024` transport; capacity-budget mismatch for direct `HEX2DEC` slot transplant).
+- **Reopening Condition:** Only if a forward-only oracle first demonstrates a task-sufficient subspace strictly within `0.6B`'s measured releasable budget at acceptable KL. (Does not rule out a different `1024`-wide algorithm.)
+
+---
+
+### 3. Whole-Donor-MLP Replacement (`M_out @ MLP_D`)
+- **Hypothesis:** Replace late `0.6B` MLP layers (`L21..L27`) directly with linearly mapped `1.7B` MLP blocks to transfer `Caesar +3`.
+- **Model Pair:** `Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`.
+- **Measured Result:** Replacing just the top 2 layers yielded `Caesar +3 = 0.292` at **`CodeKL = 0.332` / `ProseKL = 0.431`** (far above the `<= 0.05` ceiling); replacing additional layers degraded KL past `1.0` without closing the task gap.
+- **Disposition:** **Killed at the retention budget.**
+- **Reopening Condition:** Only with a provably interference-cancelled, KL-safe differential write operator that passes a pre-fit functional oracle at `CodeKL, ProseKL <= 0.05`.
+
+---
+
+### 4. Generic 14-Layer `AdamW` Harmonization
+- **Hypothesis:** Harmonize 14 recipient layers with stochastic `AdamW` on generic text to align `0.6B` to `1.7B` for `HOP2`.
+- **Model Pair:** `Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`.
+- **Measured Result:** **`10KV = 0.266`** vs. **`RAND-6` control = `0.250`** (null vs. control). Separately, task-calibrated `AdamW` LoRA was used strictly as an offline expressivity upper-bound diagnostic and is banned from the publishable method by the deterministic-solver charter.
+- **Disposition:** **Killed by control** (and `AdamW` excluded from publishable v1/v2 compiler).
+- **Reopening Condition:** None for v1/v2 (deterministic solvers only).
+
+---
+
+### 5. Inverse-Gain `1/γ` Pre-QK Normalization Target
+- **Hypothesis:** Invert Qwen3's per-head `q_norm` / `k_norm` gain (`W_Q' = diag(1/γ_R) ...`) in closed form to match donor pre-RoPE queries/keys.
+- **Model Pair:** `Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`.
+- **Measured Result:** `cos(γ_R, γ_D) = 0.998`, with negative entries (`min(γ_R) = -0.077`). Clamping `γ_R` positive before division flipped signs and collapsed logits. Fixing the bug with a direct pre-QK target without clamping still failed to deliver usable generic-text `HOP2` transfer.
+- **Disposition:** **Retired** (implementation bug documented and corrected; corrected generic pre-QK fit still failed).
+- **Reopening Condition:** Never clamp signed RMSNorm gains; operate directly on post-norm Q/K or softmax attention scores as in `platonicswap/deterministic_gn.py`.
+
+---
+
+### 6. `HOP2` Strict `Q_T = 0` & Task-Adjacent Calibration Ladder (`B0..B4`)
+- **Hypothesis:** Compile `1.7B`'s `Bridge-7` routing circuit into `0.6B` using generic or task-adjacent corpora without `HOP2` prompts, under the exact same working deterministic coupled Gauss-Newton solver (`GN3`) where task-calibrated `ARM-A` succeeded.
+- **Model Pair:** `Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`.
+- **Measured Result (`scr_64`, `10KV` accuracy, same `GN3` solver):**
+  - `B0` (High-Load 1-Hop Words): `0.203`
+  - `B1` (High-Load 2-Hop Words — excited a *larger* L16 attention gap than `HOP2` itself, yet moved `HOP2` `L16` mass only `0.14 -> 0.20` vs. `0.45` for `ARM-A`): `0.297`
+  - `B2` (Random-ID Chains): `0.266`
+  - `B3` (WikiText + Code): `0.156`
+  - Executed `B4` (Multi-delimiter Word Chains): `0.188`
+  - *(Note: Council v5 also proposed a distinct single-token, colon-free `B4` arm that was not executed; do not attribute the executed word-arm `0.188` outcome to that unexecuted proposal.)*
+  - Earlier linear/Procrustes/Olsson/Python-dict/English-entity `Q_T = 0` fits also stayed at `0.04–0.31`.
+- **Disposition:** **Closed for `HOP2` in this cycle.** Supports the *excitation × alignment hypothesis* (generic corpora can fail via both excitation gap and Jacobian/role misalignment).
+- **Reopening Condition:** Only on a new task/pair passing all three pre-fit gates in [`CURRENT_DIRECTION.md`](CURRENT_DIRECTION.md) §2 (dev gap `>= 20 pp`, routing oracle recovering `>= 50%` within KL budget, and a frozen pre-fit excitation + alignment predictor).
+
+---
+
+### 7. `Caesar +3` Strict `Q_T = 0` Late-MLP Differential Transfer (`G1` / `G2` / `G3`)
+- **Hypothesis:** Align `L21..L27` MLPs on strict `Q_T = 0` generic text using cross-model CCA / context-differential hooks to transfer `Caesar +3` (`Donor` `~0.56` vs. `Stock` `~0.23`).
+- **Model Pair:** `Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`.
+- **Measured Result:**
+  - `G1` (linear subspace alignment screen) passed (`0.488`), while held-out `R^2_c` at `L22..L26` MLPs was only `0.063–0.219` (`0–1` CCA dims `r >= 0.90`).
+  - Implemented `G2` (note: ranked recipient PCs by held-out correlation and took top-`k`, including dims below `0.90`): best KL-safe pooled accuracy was **`0.208`** vs. `Stock = 0.229` (failed `>= 0.40` gate).
+  - Implemented `G3` (context-differential hook; omitted a document-paired bound): even the smallest dose *worsened* donor-to-recipient KL by **`+3.9%`** on Code and **`+21.4%`** on Prose (up to `+208%` at larger doses).
+- **Disposition:** **Stopped / closed for this implementation.**
+- **Reopening Condition:** Only if a true cross-validated CCA oracle or a materially different late-MLP mechanism first passes a task-informed positive control within `CodeKL, ProseKL <= 0.05`.
