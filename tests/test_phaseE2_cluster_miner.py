@@ -9,7 +9,8 @@
 2. Exact gradient Gram: factored identity sum_l sum_{t,s} (u_it.u_js)(a_it.a_js) and the per-layer materialised path ==
    explicit flattened gradient dot products (< 1e-5); rank-1 identity sum_l (u_il.u_jl)(a_il.a_jl) for single positions;
    hook-captured lane gradients on a toy float64 Qwen3 quiet lane == per-example autograd w.r.t. the appended o_proj /
-   down_proj columns (unpadded < 1e-5, left-padded < 1e-4), and the single-position Gram is exact ONLY in the last layer.
+   down_proj columns (unpadded < 1e-5, mixed-length right-padded batch < 1e-4), and the single-position Gram is exact
+   ONLY in the last layer.
 3. Clustering: two planted multi-source clusters recovered with F1 == 1.0 (greedy and spectral seeding), orthogonal
    high-gap outliers isolated and returned as the OUTLIER-GAP pool, single-source clusters rejected, per-layer
    coherence profile -> band selection, spectrum effective rank.
