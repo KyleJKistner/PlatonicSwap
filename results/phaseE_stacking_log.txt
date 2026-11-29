@@ -1,0 +1,50 @@
+######## FULL ########
+=== PHASE E STACKING PILOT (dev=cuda, sealed_suite_v1=CLOSED) ===
+  [STOCK               ] D: 10KV=0.234 Flip=0.273 Both=0.078 9KV5s=0.336 1Hop=0.883 | B: 10KV=0.219 Both=0.062 | Caes3=0.083(lm=0.95) | CodeKL=0.0000(PPL=1.0000x) ProseKL=0.0000(PPL=1.0000x)
+--- PE-HOP2-MLP-GNv2 (L8..L19, +MLP lane only) ---
+    [QL-GNv2 1/8 out] tau=0.1000 a=1.00 rho=0.71 cg=21(converged) | loss 1.0120->0.7478 (task 1.0090->0.6206, ret 0.0015->0.0060)
+    [QL-GNv2 2/8 in ] tau=0.1000 a=1.00 rho=0.91 cg=11(converged) | loss 0.7478->0.6881 (task 0.6206->0.5223, ret 0.0060->0.0139)
+    [QL-GNv2 3/8 all] tau=0.0500 a=0.50 rho=1.14 cg=24(budget) | loss 0.6881->0.5615 (task 0.5223->0.4585, ret 0.0139->0.0075)
+    [QL-GNv2 4/8 all] tau=0.0500 a=0.50 rho=1.21 cg=24(budget) | loss 0.5615->0.5118 (task 0.4585->0.4138, ret 0.0075->0.0067)
+    [QL-GNv2 5/8 all] tau=0.0500 a=1.00 rho=1.25 cg=24(budget) | loss 0.5118->0.4746 (task 0.4138->0.3565, ret 0.0067->0.0103)
+    [QL-GNv2 6/8 all] tau=0.0250 a=1.00 rho=0.93 cg=24(budget) | loss 0.4746->0.4575 (task 0.3565->0.3505, ret 0.0103->0.0074)
+    [QL-GNv2 7/8 all] tau=0.0125 a=1.00 rho=0.88 cg=24(budget) | loss 0.4575->0.4479 (task 0.3505->0.3353, ret 0.0074->0.0086)
+    [QL-GNv2 8/8 all] tau=0.0063 a=1.00 rho=0.85 cg=24(budget) | loss 0.4479->0.4394 (task 0.3353->0.3312, ret 0.0086->0.0073)
+  [PE-HOP2-MLP-GNv2    ] D: 10KV=0.641 Flip=0.672 Both=0.500 9KV5s=0.609 1Hop=0.938 | B: 10KV=0.648 Both=0.531 | Caes3=0.042(lm=0.96) | CodeKL=0.0020(PPL=1.0018x) ProseKL=0.0021(PPL=0.9983x)
+--- PE-HOP2-SIM-GNv2 (L8..L19, +Head and +MLP lanes) ---
+    [QL-GNv2 1/8 out] tau=0.1000 a=1.00 rho=0.58 cg=24(budget) | loss 1.0120->0.6790 (task 1.0090->0.5389, ret 0.0015->0.0098)
+    [QL-GNv2 2/8 in ] tau=0.1000 a=1.00 rho=0.54 cg=24(budget) | loss 0.6790->0.6332 (task 0.5389->0.4886, ret 0.0098->0.0088)
+    [QL-GNv2 3/8 all] tau=0.1000 a=0.50 rho=0.62 cg=24(budget) | loss 0.6332->0.5569 (task 0.4886->0.4655, ret 0.0088->0.0058)
+    [QL-GNv2 4/8 all] tau=0.1000 a=0.50 rho=0.28 cg=24(budget) | loss 0.5569->0.5324 (task 0.4655->0.4550, ret 0.0058->0.0052)
+    [QL-GNv2 5/8 all] tau=0.1000 a=0.50 rho=0.34 cg=24(budget) | loss 0.5324->0.5074 (task 0.4550->0.4294, ret 0.0052->0.0054)
+    [QL-GNv2 6/8 all] tau=0.1000 a=0.50 rho=0.37 cg=24(budget) | loss 0.5074->0.4861 (task 0.4294->0.4066, ret 0.0054->0.0056)
+    [QL-GNv2 7/8 all] tau=0.1000 a=0.50 rho=0.42 cg=24(budget) | loss 0.4861->0.4667 (task 0.4066->0.3861, ret 0.0056->0.0058)
+    [QL-GNv2 8/8 all] tau=0.1000 a=0.50 rho=0.33 cg=24(budget) | loss 0.4667->0.4547 (task 0.3861->0.3734, ret 0.0058->0.0054)
+  [PE-HOP2-SIM-GNv2    ] D: 10KV=0.547 Flip=0.555 Both=0.375 9KV5s=0.555 1Hop=0.945 | B: 10KV=0.641 Both=0.484 | Caes3=0.125(lm=0.97) | CodeKL=0.0023(PPL=0.9989x) ProseKL=0.0023(PPL=0.9999x)
+[stacking] HOP2 organ selected on seeds 84001..84003: PE-HOP2-MLP-GNv2
+--- PE-CAESAR-GNv2 (L20..L27, +Head and +MLP, donor logit KL on shifts +2/+4) ---
+    [QL-GNv2 1/8 out] tau=0.1000 a=0.50 rho=0.35 cg=24(budget) | loss 1.7332->0.7826 (task 1.7316->0.5761, ret 0.0008->0.0009)
+    [QL-GNv2 2/8 in ] tau=0.1000 a=1.00 rho=0.27 cg=24(budget) | loss 0.7826->0.6513 (task 0.5761->0.4410, ret 0.0009->0.0010)
+    [QL-GNv2 3/8 all] tau=0.1000 a=1.00 rho=0.61 cg=24(budget) | loss 0.6513->0.3937 (task 0.4410->0.2860, ret 0.0010->0.0009)
+    [QL-GNv2 4/8 all] tau=0.1000 a=1.00 rho=0.23 cg=24(budget) | loss 0.3937->0.3344 (task 0.2860->0.2894, ret 0.0009->0.0008)
+    [QL-GNv2 5/8 all] tau=0.2000 a=1.00 rho=0.68 cg=24(budget) | loss 0.3344->0.1746 (task 0.2894->0.1425, ret 0.0008->0.0007)
+    [QL-GNv2 6/8 all] tau=0.2000 a=1.00 rho=0.30 cg=24(budget) | loss 0.1746->0.1397 (task 0.1425->0.1128, ret 0.0007->0.0007)
+    [QL-GNv2 7/8 all] tau=0.2000 a=1.00 rho=0.49 cg=24(budget) | loss 0.1397->0.0893 (task 0.1128->0.0655, ret 0.0007->0.0007)
+    [QL-GNv2 8/8 all] tau=0.2000 a=1.00 rho=0.76 cg=24(budget) | loss 0.0893->0.0502 (task 0.0655->0.0286, ret 0.0007->0.0007)
+  [PE-CAESAR-GNv2      ] D: 10KV=0.250 Flip=0.320 Both=0.086 9KV5s=0.328 1Hop=0.898 | B: 10KV=0.234 Both=0.062 | Caes3=0.250(lm=0.92) | CodeKL=0.0009(PPL=1.0024x) ProseKL=0.0009(PPL=0.9997x)
+--- PE-STACK-MERGED (HOP2 L8..L19 + Caesar L20..L27, no re-optimization) ---
+  [PE-STACK-MERGED     ] D: 10KV=0.633 Flip=0.688 Both=0.508 9KV5s=0.594 1Hop=0.945 | B: 10KV=0.656 Both=0.547 | Caes3=0.250(lm=0.93) | CodeKL=0.0023(PPL=1.0035x) ProseKL=0.0022(PPL=0.9984x)
+  [detach] {'hop_organ_used_for_stacking': 'PE-HOP2-MLP-GNv2', 'detach_caesar_band_maxdiff_vs_hop_only': 0.0, 'detach_hop_band_maxdiff_vs_caesar_only': 0.0}
+--- PE-STACK-SEQ (Caesar L20..L27 compiled on top of the HOP2 model) ---
+    [QL-GNv2 1/8 out] tau=0.1000 a=0.50 rho=0.43 cg=24(budget) | loss 1.7130->0.7392 (task 1.7106->0.5703, ret 0.0012->0.0012)
+    [QL-GNv2 2/8 in ] tau=0.1000 a=1.00 rho=0.30 cg=24(budget) | loss 0.7392->0.6149 (task 0.5703->0.4428, ret 0.0012->0.0014)
+    [QL-GNv2 3/8 all] tau=0.1000 a=1.00 rho=0.59 cg=24(budget) | loss 0.6149->0.3854 (task 0.4428->0.2842, ret 0.0014->0.0012)
+    [QL-GNv2 4/8 all] tau=0.1000 a=1.00 rho=0.36 cg=24(budget) | loss 0.3854->0.2955 (task 0.2842->0.2417, ret 0.0012->0.0011)
+    [QL-GNv2 5/8 all] tau=0.1000 a=1.00 rho=0.31 cg=24(budget) | loss 0.2955->0.2331 (task 0.2417->0.1946, ret 0.0011->0.0011)
+    [QL-GNv2 6/8 all] tau=0.1000 a=1.00 rho=0.16 cg=24(budget) | loss 0.2331->0.2028 (task 0.1946->0.1689, ret 0.0011->0.0011)
+    [QL-GNv2 7/8 all] tau=0.2000 a=0.50 rho=0.27 cg=24(budget) | loss 0.2028->0.1381 (task 0.1689->0.1045, ret 0.0011->0.0011)
+    [QL-GNv2 8/8 all] tau=0.2000 a=0.50 rho=0.23 cg=24(budget) | loss 0.1381->0.1195 (task 0.1045->0.0885, ret 0.0011->0.0011)
+  [PE-STACK-SEQ        ] D: 10KV=0.633 Flip=0.688 Both=0.508 9KV5s=0.625 1Hop=0.945 | B: 10KV=0.664 Both=0.555 | Caes3=0.292(lm=0.91) | CodeKL=0.0022(PPL=1.0027x) ProseKL=0.0022(PPL=0.9976x)
+  [PE-STACK-SEQ verify] {'reload_class': 'Qwen3ForCausalLM', 'base_weights_100pct_bit_identical': True, 'reload_max_logit_diff': 0.0, 'slice_rollback_max_bit_diff': 0, 'slice_rollback_max_logit_diff': 0.0, 'all_pass': True}
+PHASE E STACKING DONE in 6528.9s -> /content/work/phaseE_stacking/phaseE_stacking.json
+FULL rc=0

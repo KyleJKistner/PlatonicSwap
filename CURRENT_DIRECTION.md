@@ -85,6 +85,15 @@ Every promoted Phase D arm must pass stock `Qwen3ForCausalLM` offline reload, ze
 
 **Next:** (a) rerun Stage 2 on an A100/H100 with all 4 arms KL-matched to forward KL; (b) combine the GN v2 solver with the Phase B v2 `+MLP` lane (the strongest HOP2 arm so far, `Both 68/128`); (c) revisit attention-gap dreaming v2 (code/structure-seeded) only after (a)–(b).
 
+## 4b. Live Roadmap: Phase E (approved 2026-11-29)
+
+All Phase E work is discovery-only; `sealed_suite_v1` stays closed.
+
+1. **Finish Phase D Stage 2.** Fix the `fisher_segment` OOM by streaming the full-vocab tensors one batch at a time, find out why `nll_guard` never bound, and run all four retention arms KL-matched to `LEGACY-KL`. Also run GN v2 on the `+MLP` HOP2 lane so it can be compared directly with Phase B v2.
+2. **Path 3 — multi-organ composability** ([`experiments/phaseE_stacking.py`](experiments/phaseE_stacking.py)). One stock `Qwen3ForCausalLM` carrying a HOP2 organ in `L8..L19` and a Caesar +3 organ in `L20..L27`, all stock weights frozen. Two ways of combining them: merging independently compiled layer bands, and compiling Caesar on top of the HOP2 model. Pass bar: each skill stays within noise of its single-organ score, `CodeKL/ProseKL ≤ 0.02`, offline stock reload, zero hooks, bit-exact slice rollback.
+3. **Path 2 — real-data outcome-gap mining** ([`experiments/phaseE_outcome_gap.py`](experiments/phaseE_outcome_gap.py)). Mine real code / execution-trace / arithmetic text at tokens where `Qwen3-1.7B` is confidently right and `Qwen3-0.6B` is wrong (high `NLL_0.6B − NLL_1.7B` with `p_1.7B(y) ≥ 0.5`). Compile a GN v2 quiet-lane organ on those windows, with shuffled-teacher, generic-KD and random-window controls KL-matched to it. Score held-out hard-token accuracy and file-clustered NLL, and cross-check HOP2 and Caesar. This replaces linear transport (closed, [`DEAD_ENDS.md`](DEAD_ENDS.md) §8) and attention-KL mining (Phase A grabbed mostly prose).
+4. Attention-gap dreaming v2 (code/structure-seeded) comes after 1–3.
+
 ---
 
 ## 5. Archival Provenance Lock (`v1.0`)

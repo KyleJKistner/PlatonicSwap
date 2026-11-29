@@ -1,0 +1,426 @@
+{
+  "mode": "PHASE_E_STACKING",
+  "provenance": "Reconstructed from the Colab A100 console log (results/phaseE_stacking_log.txt). The run's own JSON and checkpoints were lost when the Colab session ended before download. PE-STACK-MERGED deployment verification was computed but not printed, so it is not available; PE-STACK-SEQ verify was printed.",
+  "hardware": "Colab A100-40GB",
+  "n_eval": 128,
+  "gn_steps": 8,
+  "add_kv": 2,
+  "add_mlp": 256,
+  "seedsD": [
+    84001,
+    84002,
+    84003
+  ],
+  "seedsB_phaseB": [
+    80001,
+    80002,
+    80003
+  ],
+  "caesar_items": 24,
+  "hop_organ_used_for_stacking": "PE-HOP2-MLP-GNv2",
+  "checks": {
+    "detach_caesar_band_maxdiff_vs_hop_only": 0.0,
+    "detach_hop_band_maxdiff_vs_caesar_only": 0.0,
+    "PE-STACK-SEQ_verify": {
+      "reload_class": "Qwen3ForCausalLM",
+      "base_weights_100pct_bit_identical": true,
+      "reload_max_logit_diff": 0.0,
+      "slice_rollback_max_bit_diff": 0,
+      "slice_rollback_max_logit_diff": 0.0,
+      "all_pass": true
+    }
+  },
+  "results": {
+    "STOCK": {
+      "hop_seedsD": {
+        "10KV": 0.234,
+        "Flip": 0.273,
+        "Both": 0.078,
+        "9KV5s": 0.336,
+        "1Hop": 0.883
+      },
+      "hop_seedsB": {
+        "10KV": 0.219,
+        "Both": 0.062
+      },
+      "caesar": {
+        "exact_acc": 0.083,
+        "letter_mass_mean": 0.95
+      },
+      "code_kl": 0.0,
+      "code_ppl": 1.0,
+      "prose_kl": 0.0,
+      "prose_ppl": 1.0
+    },
+    "PE-HOP2-MLP-GNv2": {
+      "hop_seedsD": {
+        "10KV": 0.641,
+        "Flip": 0.672,
+        "Both": 0.5,
+        "9KV5s": 0.609,
+        "1Hop": 0.938
+      },
+      "hop_seedsB": {
+        "10KV": 0.648,
+        "Both": 0.531
+      },
+      "caesar": {
+        "exact_acc": 0.042,
+        "letter_mass_mean": 0.96
+      },
+      "code_kl": 0.002,
+      "code_ppl": 1.0018,
+      "prose_kl": 0.0021,
+      "prose_ppl": 0.9983,
+      "gn_trace": [
+        {
+          "step": 1,
+          "subset": "out",
+          "loss0": 1.012,
+          "loss1": 0.7478,
+          "task1": 0.6206,
+          "ret1": 0.006
+        },
+        {
+          "step": 2,
+          "subset": "in",
+          "loss0": 0.7478,
+          "loss1": 0.6881,
+          "task1": 0.5223,
+          "ret1": 0.0139
+        },
+        {
+          "step": 3,
+          "subset": "all",
+          "loss0": 0.6881,
+          "loss1": 0.5615,
+          "task1": 0.4585,
+          "ret1": 0.0075
+        },
+        {
+          "step": 4,
+          "subset": "all",
+          "loss0": 0.5615,
+          "loss1": 0.5118,
+          "task1": 0.4138,
+          "ret1": 0.0067
+        },
+        {
+          "step": 5,
+          "subset": "all",
+          "loss0": 0.5118,
+          "loss1": 0.4746,
+          "task1": 0.3565,
+          "ret1": 0.0103
+        },
+        {
+          "step": 6,
+          "subset": "all",
+          "loss0": 0.4746,
+          "loss1": 0.4575,
+          "task1": 0.3505,
+          "ret1": 0.0074
+        },
+        {
+          "step": 7,
+          "subset": "all",
+          "loss0": 0.4575,
+          "loss1": 0.4479,
+          "task1": 0.3353,
+          "ret1": 0.0086
+        },
+        {
+          "step": 8,
+          "subset": "all",
+          "loss0": 0.4479,
+          "loss1": 0.4394,
+          "task1": 0.3312,
+          "ret1": 0.0073
+        }
+      ]
+    },
+    "PE-HOP2-SIM-GNv2": {
+      "hop_seedsD": {
+        "10KV": 0.547,
+        "Flip": 0.555,
+        "Both": 0.375,
+        "9KV5s": 0.555,
+        "1Hop": 0.945
+      },
+      "hop_seedsB": {
+        "10KV": 0.641,
+        "Both": 0.484
+      },
+      "caesar": {
+        "exact_acc": 0.125,
+        "letter_mass_mean": 0.97
+      },
+      "code_kl": 0.0023,
+      "code_ppl": 0.9989,
+      "prose_kl": 0.0023,
+      "prose_ppl": 0.9999,
+      "gn_trace": [
+        {
+          "step": 1,
+          "subset": "out",
+          "loss0": 1.012,
+          "loss1": 0.679,
+          "task1": 0.5389,
+          "ret1": 0.0098
+        },
+        {
+          "step": 2,
+          "subset": "in",
+          "loss0": 0.679,
+          "loss1": 0.6332,
+          "task1": 0.4886,
+          "ret1": 0.0088
+        },
+        {
+          "step": 3,
+          "subset": "all",
+          "loss0": 0.6332,
+          "loss1": 0.5569,
+          "task1": 0.4655,
+          "ret1": 0.0058
+        },
+        {
+          "step": 4,
+          "subset": "all",
+          "loss0": 0.5569,
+          "loss1": 0.5324,
+          "task1": 0.455,
+          "ret1": 0.0052
+        },
+        {
+          "step": 5,
+          "subset": "all",
+          "loss0": 0.5324,
+          "loss1": 0.5074,
+          "task1": 0.4294,
+          "ret1": 0.0054
+        },
+        {
+          "step": 6,
+          "subset": "all",
+          "loss0": 0.5074,
+          "loss1": 0.4861,
+          "task1": 0.4066,
+          "ret1": 0.0056
+        },
+        {
+          "step": 7,
+          "subset": "all",
+          "loss0": 0.4861,
+          "loss1": 0.4667,
+          "task1": 0.3861,
+          "ret1": 0.0058
+        },
+        {
+          "step": 8,
+          "subset": "all",
+          "loss0": 0.4667,
+          "loss1": 0.4547,
+          "task1": 0.3734,
+          "ret1": 0.0054
+        }
+      ]
+    },
+    "PE-CAESAR-GNv2": {
+      "hop_seedsD": {
+        "10KV": 0.25,
+        "Flip": 0.32,
+        "Both": 0.086,
+        "9KV5s": 0.328,
+        "1Hop": 0.898
+      },
+      "hop_seedsB": {
+        "10KV": 0.234,
+        "Both": 0.062
+      },
+      "caesar": {
+        "exact_acc": 0.25,
+        "letter_mass_mean": 0.92
+      },
+      "code_kl": 0.0009,
+      "code_ppl": 1.0024,
+      "prose_kl": 0.0009,
+      "prose_ppl": 0.9997,
+      "gn_trace": [
+        {
+          "step": 1,
+          "subset": "out",
+          "loss0": 1.7332,
+          "loss1": 0.7826,
+          "task1": 0.5761,
+          "ret1": 0.0009
+        },
+        {
+          "step": 2,
+          "subset": "in",
+          "loss0": 0.7826,
+          "loss1": 0.6513,
+          "task1": 0.441,
+          "ret1": 0.001
+        },
+        {
+          "step": 3,
+          "subset": "all",
+          "loss0": 0.6513,
+          "loss1": 0.3937,
+          "task1": 0.286,
+          "ret1": 0.0009
+        },
+        {
+          "step": 4,
+          "subset": "all",
+          "loss0": 0.3937,
+          "loss1": 0.3344,
+          "task1": 0.2894,
+          "ret1": 0.0008
+        },
+        {
+          "step": 5,
+          "subset": "all",
+          "loss0": 0.3344,
+          "loss1": 0.1746,
+          "task1": 0.1425,
+          "ret1": 0.0007
+        },
+        {
+          "step": 6,
+          "subset": "all",
+          "loss0": 0.1746,
+          "loss1": 0.1397,
+          "task1": 0.1128,
+          "ret1": 0.0007
+        },
+        {
+          "step": 7,
+          "subset": "all",
+          "loss0": 0.1397,
+          "loss1": 0.0893,
+          "task1": 0.0655,
+          "ret1": 0.0007
+        },
+        {
+          "step": 8,
+          "subset": "all",
+          "loss0": 0.0893,
+          "loss1": 0.0502,
+          "task1": 0.0286,
+          "ret1": 0.0007
+        }
+      ]
+    },
+    "PE-STACK-MERGED": {
+      "hop_seedsD": {
+        "10KV": 0.633,
+        "Flip": 0.688,
+        "Both": 0.508,
+        "9KV5s": 0.594,
+        "1Hop": 0.945
+      },
+      "hop_seedsB": {
+        "10KV": 0.656,
+        "Both": 0.547
+      },
+      "caesar": {
+        "exact_acc": 0.25,
+        "letter_mass_mean": 0.93
+      },
+      "code_kl": 0.0023,
+      "code_ppl": 1.0035,
+      "prose_kl": 0.0022,
+      "prose_ppl": 0.9984
+    },
+    "PE-STACK-SEQ": {
+      "hop_seedsD": {
+        "10KV": 0.633,
+        "Flip": 0.688,
+        "Both": 0.508,
+        "9KV5s": 0.625,
+        "1Hop": 0.945
+      },
+      "hop_seedsB": {
+        "10KV": 0.664,
+        "Both": 0.555
+      },
+      "caesar": {
+        "exact_acc": 0.292,
+        "letter_mass_mean": 0.91
+      },
+      "code_kl": 0.0022,
+      "code_ppl": 1.0027,
+      "prose_kl": 0.0022,
+      "prose_ppl": 0.9976,
+      "gn_trace": [
+        {
+          "step": 1,
+          "subset": "out",
+          "loss0": 1.713,
+          "loss1": 0.7392,
+          "task1": 0.5703,
+          "ret1": 0.0012
+        },
+        {
+          "step": 2,
+          "subset": "in",
+          "loss0": 0.7392,
+          "loss1": 0.6149,
+          "task1": 0.4428,
+          "ret1": 0.0014
+        },
+        {
+          "step": 3,
+          "subset": "all",
+          "loss0": 0.6149,
+          "loss1": 0.3854,
+          "task1": 0.2842,
+          "ret1": 0.0012
+        },
+        {
+          "step": 4,
+          "subset": "all",
+          "loss0": 0.3854,
+          "loss1": 0.2955,
+          "task1": 0.2417,
+          "ret1": 0.0011
+        },
+        {
+          "step": 5,
+          "subset": "all",
+          "loss0": 0.2955,
+          "loss1": 0.2331,
+          "task1": 0.1946,
+          "ret1": 0.0011
+        },
+        {
+          "step": 6,
+          "subset": "all",
+          "loss0": 0.2331,
+          "loss1": 0.2028,
+          "task1": 0.1689,
+          "ret1": 0.0011
+        },
+        {
+          "step": 7,
+          "subset": "all",
+          "loss0": 0.2028,
+          "loss1": 0.1381,
+          "task1": 0.1045,
+          "ret1": 0.0011
+        },
+        {
+          "step": 8,
+          "subset": "all",
+          "loss0": 0.1381,
+          "loss1": 0.1195,
+          "task1": 0.0885,
+          "ret1": 0.0011
+        }
+      ]
+    }
+  },
+  "total_sec": 6528.9
+}
