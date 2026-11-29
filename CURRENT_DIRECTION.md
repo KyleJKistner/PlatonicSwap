@@ -94,6 +94,14 @@ All Phase E work is discovery-only; `sealed_suite_v1` stays closed.
 3. **Path 2 — real-data outcome-gap mining** ([`experiments/phaseE_outcome_gap.py`](experiments/phaseE_outcome_gap.py)). Mine real code / execution-trace / arithmetic text at tokens where `Qwen3-1.7B` is confidently right and `Qwen3-0.6B` is wrong (high `NLL_0.6B − NLL_1.7B` with `p_1.7B(y) ≥ 0.5`). Compile a GN v2 quiet-lane organ on those windows, with shuffled-teacher, generic-KD and random-window controls KL-matched to it. Score held-out hard-token accuracy and file-clustered NLL, and cross-check HOP2 and Caesar. This replaces linear transport (closed, [`DEAD_ENDS.md`](DEAD_ENDS.md) §8) and attention-KL mining (Phase A grabbed mostly prose).
 4. Attention-gap dreaming v2 (code/structure-seeded) comes after 1–3.
 
+### Working Principle: Grokking Capacity vs. Expression Capacity (Quiet Lanes as Scaffolding)
+
+Large models often need their extra width primarily to **discover (grok)** clean, generalizable circuits during SGD pretraining — not because the resulting algorithm itself requires that many neurons to **express** once discovered. Our `HOP2` results already illustrate this: `Qwen3-0.6B` fails out of the box (`~22%`), yet `sealed_v21` fits `1.7B`'s `HOP2` capability inside stock `0.6B` width (`62.5%`).
+
+This frames quiet-lane expansion as **temporary acquisition scaffolding** rather than permanent per-skill bloat:
+1. Acquire a donor's already-grokked circuit cleanly inside an isolated quiet lane (avoiding the optimization damage seen when editing packed late layers directly).
+2. Fold/compress the acquired lane back into stock base weights (`Phase F4`), retaining only the **minimal necessary width expansion** where the smaller model's superposition budget is genuinely saturated (e.g., packed late layers).
+
 ---
 
 ## 5. Archival Provenance Lock (`v1.0`)

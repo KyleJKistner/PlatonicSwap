@@ -84,3 +84,15 @@ This file records every ruled-out or retired Qwen3 (`1.7B -> 0.6B`) mechanism an
   - The same-model identity positive control showed max logit diff `0.25`, not exactly `0`.
 - **Disposition:** **Closed for this implementation.** The quiet-lane GN solver (Stage 1) remains the working path.
 - **Reopening Condition:** Only if (1) the identity control reaches `0.0` (or is proven to be pure bf16 rounding), and (2) maps fit on `≥ 50k` paired tokens (or a low-rank / CCA-restricted map) reach held-out `R² ≥ 0.5` on the selected reads and writes *before* any triplet install is scored.
+
+---
+
+### 9. Native Seam Healing on Caesar & Caesar as a Late-Layer Showcase (Phase F1, `n=520`)
+- **Hypothesis:** Allowing a rank-8 native `L26–L27` `o_proj/down_proj` seam (`100×` ridge) to co-adapt with the `L20..L27` quiet lane — and/or training on 6 diverse shifts `{1,2,4,5,6,8}` instead of `{2,4}` — would lift held-out Caesar `+3` accuracy (`>= +8 pp`, `p < 0.01`, `>= 0.60` showcase bar) by overcoming frozen-base override or two-shift under-determination.
+- **Measured Result (`results/phaseF1_caesar_2x2.json`, `n=520` per unseen shift `+3/+7/+9`, 3 random demos):**
+  - `DONOR (1.7B)` scored `0.969` on `+3` vs `STOCK 0.238` (`+73.1 pp` gap), but only `0.317 / 0.319` on `+7/+9`.
+  - Narrow `{2,4}` frozen Cell `A` memorized the seen shifts (`+2: 0.362 -> 0.635`, `+4: 0.196 -> 0.454`) with zero `+3` interpolation (`0.237`), emitting `x+2`/`x+4` on `37.0%` of `+3` errors.
+  - Direct logit attribution showed the lane pointed at the right letter on only `4.79%` of failing `+3` items, and scaling lane writes up (`0.5× -> 3×`) degraded `+3` monotonically (`0.262 -> 0.050`).
+  - Native seam edits **genuinely survived bf16 folding** (`17,754` entries in Cell `B`, `32,055` in Cell `D`, exact `0`-bit `uint16` rollback, `all_pass=True`), yet gave **`-0.38 pp`** (`B-KLM - A`, McNemar `p = 0.688`) and **`-0.58 pp`** (`D-KLM - C`). Diverse 6-shift Cell `C-KLM` reached only `0.267` (`+3.1 pp`, `p = 0.076`).
+- **Disposition:** **Closed.** Keep base weights `100%` frozen in quiet-lane compilation, and retire Caesar `+3` as a late-layer transfer showcase (the prior `n=24` `37.5%` observation did not generalize to `n=520` fresh 3-demo draws).
+- **Reopening Condition:** Only on a genuinely new multi-step task with verified donor-stock gap `>= 20 pp` at `n >= 512` (such as Phase F3's `Qwen3-4B -> 0.6B` ladder) where forward-only DLA first demonstrates `>= 20%` lane-correct-but-base-outvoted failures.

@@ -23,6 +23,12 @@ Implements Astra 6.2 Ultra's 3-stage decision pipeline:
         * ARM_E     : NO task supervision + generic donor KD + one-sided NLL guard (generic-KD control)
     - Format x Computation gate-falsification diagnostic (English vs Python x 2-hop vs 1-hop,
       measuring causal write-ablation effect on answer margin alongside direct lane write norm).
+    - Stage-2 repairs (2026-11-29): memory-chunked retention math (`--ret-chunk-elems`, fixes the 24 GB L4 OOM in
+      ARM-C), donor offloaded to CPU after caching, token-granular one-sided guards (`--guard-granularity token`;
+      the legacy group-mean guard never bound, see retention_objectives.py), and KL-matching: every arm's folded
+      quiet-lane deltas are scaled by alpha in [0, --kl-alpha-max] (alpha=0 == stock) and bisected until the mean
+      Code/Prose KL on the fit-disjoint `code_match`/`prose_match` split is within --kl-tol of PD2-LEGACY-KL's.
+      Evaluation stays on fresh discovery seeds 84001..84003; alpha / matched KL / trace recorded per arm.
   Stage 3 (`--stage transport`):
     - Same-model identity-map positive control (uncached + KV-cached exact recovery)
     - Masked, source-balanced paired-state ridge maps (E_att, E_mlp, B_att, B_mlp) with held-out R^2
@@ -113,8 +119,11 @@ def load_source_tracked_qt0_splits(
                     src = str(row.get("source", f"prose_doc_{idx:04d}"))
                     prose_docs.append({"id": f"{src}#{idx}", "source": src, "text": txt[:700]})
     if len(prose_docs) < 24:
-        # Deterministic ordinary prose fallback with distinct per-paragraph source IDs
-        for idx, txt in enumerate(H._ORDINARY_PROSE_SEALED_TEXTS):
+        # Deterministic ordinary prose fallback with distinct per-paragraph source IDs.
+        # NOTE: sealed_eval has no `_ORDINARY_PROSE_SEALED_TEXTS` (the old fallback raised AttributeError unless
+        # --extra-prose-jsonl was given); fall back to the discovery-only ORDINARY_PROSE_VAL texts instead.
+        fallback = getattr(H, "_ORDINARY_PROSE_SEALED_TEXTS", None) or H.ORDINARY_PROSE_VAL
+        for idx, txt in enumerate(fallback):
             prose_docs.append({"id": f"fallback_prose#{idx}", "source": f"fallback_prose_{idx:03d}", "text": txt})
     rng.shuffle(prose_docs)
     n_p = len(prose_docs)
@@ -300,6 +309,25 @@ def main():
     ap.add_argument("--add-mlp", type=int, default=256)
     ap.add_argument("--gn-steps", type=int, default=8)
     ap.add_argument("--local-only", action="store_true")
+    # --- Stage 2 (retention) fairness / memory options ---
+    ap.add_argument("--arms", default="", help="comma list of Stage-2 arm tags to run (default: all 4)")
+    ap.add_argument("--no-kl-match", dest="kl_match", action="store_false",
+                    help="disable KL-matching of Stage-2 arms to PD2-LEGACY-KL")
+    ap.add_argument("--kl-target", type=float, default=0.0,
+                    help="override matched KL target (default: PD2-LEGACY-KL's mean Code/Prose KL on the match split)")
+    ap.add_argument("--kl-tol", type=float, default=0.05)
+    ap.add_argument("--kl-alpha-max", type=float, default=2.0)
+    ap.add_argument("--kl-match-n", type=int, default=32, help="docs per match split (code_match / prose_match)")
+    ap.add_argument("--nll-guard-lam", type=float, default=4.0,
+                    help="ARM-A lam (token guard ~0.5x forward-KL curvature per unit lam -> 4.0 ~ LEGACY lam=2)")
+    ap.add_argument("--guard-granularity", choices=["token", "group"], default="token",
+                    help="one-sided guard granularity for ARM-A / ARM-E ('group' = legacy, never bound)")
+    ap.add_argument("--ret-chunk-elems", type=int, default=1 << 24, help="0 = legacy dense retention math")
+    ap.add_argument("--cg-iters", type=int, default=24)
+    ap.add_argument("--n-diag-probes", type=int, default=4)
+    ap.add_argument("--no-offload-donor", dest="offload_donor", action="store_false",
+                    help="keep the 1.7B donor on the accelerator during Stage 2 (default: precompute caches, move to CPU)")
+    ap.add_argument("--also-eval-unmatched", action="store_true", help="also evaluate each arm at alpha=1")
     args = ap.parse_args()
 
     os.makedirs(args.out_dir, exist_ok=True)
@@ -427,25 +455,101 @@ def main():
         _free_gpu()
 
     if args.stage in ("retention", "all"):
-        print("\n=== STAGE 2: NLL-GUARD FACTORIAL ===", flush=True)
-        for tag, obj, rmode, lam in [
-            ("PD2-LEGACY-KL", "attention", "forward_kl", 2.0),
-            ("PD2-ARM-A-NLL-GUARD", "attention", "nll_guard", 25.0),
-            ("PD2-ARM-C-FISHER-SEG", "attention", "fisher_segment", 2.0),
-            ("PD2-ARM-E-GENERIC-KD", "none", "generic_kd", 1.0),
-        ]:
+        print("\n=== STAGE 2: NLL-GUARD FACTORIAL (KL-matched) ===", flush=True)
+        # Teacher attention cache: identical call to the one QuietLaneProblem makes internally; computing it once
+        # lets the 1.7B donor leave the accelerator for the whole factorial (retention caches are already on CPU).
+        by_l: Dict[int, List[int]] = {}
+        for l, g in BRIDGE7:
+            by_l.setdefault(l, []).append(g)
+        teacher_cache = GN._teacher_cache(mD, cal_b, by_l, {}, None)
+        donor_dev = next(mD.parameters()).device
+        if args.offload_donor and dev != "cpu":
+            mD.to("cpu")
+            _free_gpu()
+
+        def _match_kl(mod: Qwen3ForCausalLM) -> Tuple[float, float, float]:
+            """Mean of CodeKL and ProseKL vs stock on the fit-disjoint match split (never the test split)."""
+            rc = H.eval_retention_pair(mod, mR, tok, splits["code_match"][:args.kl_match_n], bs=16)
+            rp = H.eval_retention_pair(mod, mR, tok, splits["prose_match"][:args.kl_match_n], bs=16)
+            return 0.5 * (rc["kl_mean"] + rp["kl_mean"]), rc["kl_mean"], rp["kl_mean"]
+
+        all_arms = [
+            ("PD2-LEGACY-KL", "attention", "forward_kl", 2.0, "group"),
+            ("PD2-ARM-A-NLL-GUARD", "attention", "nll_guard", args.nll_guard_lam, args.guard_granularity),
+            ("PD2-ARM-C-FISHER-SEG", "attention", "fisher_segment", 2.0, "group"),
+            ("PD2-ARM-E-GENERIC-KD", "none", "generic_kd", 1.0, args.guard_granularity),
+        ]
+        want = {a.strip() for a in args.arms.split(",") if a.strip()}
+        kl_target: Optional[float] = args.kl_target if args.kl_target > 0 else None
+        if args.kl_match and kl_target is None and want and "PD2-LEGACY-KL" not in want:
+            raise SystemExit("KL matching needs PD2-LEGACY-KL in --arms or an explicit --kl-target")
+        out_rec["stage2_config"] = {
+            "kl_match": bool(args.kl_match), "kl_tol": args.kl_tol, "kl_alpha_max": args.kl_alpha_max,
+            "kl_match_n": args.kl_match_n, "kl_match_split": ["code_match", "prose_match"],
+            "guard_granularity": args.guard_granularity, "nll_guard_lam": args.nll_guard_lam,
+            "ret_chunk_elems": args.ret_chunk_elems, "cg_iters": args.cg_iters, "offload_donor": bool(args.offload_donor),
+        }
+        for tag, obj, rmode, lam, gran in all_arms:
+            if want and tag not in want:
+                continue
+            if torch.cuda.is_available():
+                torch.cuda.reset_peak_memory_stats()
             cfg_r = QGN.QuietLaneGNConfig(
                 active_layers=tuple(range(8, 20)), edit_head_lane=True, edit_mlp_lane=True,
                 objective=obj, retention_mode=rmode, schedule="alternating",
                 gn_steps=args.gn_steps, gamma_ridge=0.05, tau_init=0.10, lam_ret=lam,
+                max_cg_iters=args.cg_iters, n_diag_probes=args.n_diag_probes,
+                guard_granularity=gran, ret_chunk_elems=args.ret_chunk_elems,
             )
             res_r = QGN.compile_quiet_lane_gn_v2(
-                m_init, mR, mD, cal_b if obj == "attention" else [], ret_with_1hg, BRIDGE7, cfg_r,
+                m_init, mR, None, cal_b if obj == "attention" else [], ret_with_1hg, BRIDGE7, cfg_r,
+                teacher_att_cache=[dict(d) for d in teacher_cache] if obj == "attention" else None,
             )
-            _eval_arm(tag, res_r.model, range(8, 20))
-            out_rec["results"][tag]["history"] = res_r.history
+            hist, deltas, model1 = res_r.history, res_r.fp32_deltas, res_r.model
             del res_r
             _free_gpu()
+            peak_gb = float(torch.cuda.max_memory_allocated() / 2**30) if torch.cuda.is_available() else (
+                float(torch.mps.driver_allocated_memory() / 2**30) if dev == "mps" else None)  # MPS: current, not peak
+            kl1, kc1, kp1 = _match_kl(model1)
+            km: Dict[str, Any] = {"alpha": 1.0, "kl": kl1, "matched": None, "trace": [{"alpha": 1.0, "kl": kl1}],
+                                  "reason": "unmatched"}
+            if args.kl_match and tag == "PD2-LEGACY-KL" and kl_target is None:
+                kl_target = kl1
+                km.update({"target": kl1, "matched": True, "rel_err": 0.0, "reason": "reference arm (defines target)"})
+            elif args.kl_match and kl_target:
+                def _measure(a: float) -> float:
+                    if a == 1.0:
+                        return kl1
+                    m_a = QGN.fold_scaled_deltas(m_init, deltas, a)
+                    k_a = _match_kl(m_a)[0]
+                    del m_a
+                    _free_gpu()
+                    return k_a
+                km = QGN.kl_match_alpha(_measure, kl_target, tol=args.kl_tol, alpha_hi=args.kl_alpha_max)
+            print(f"  [{tag:24s}] KL-match: alpha={km['alpha']:.4f} matchKL={km['kl']:.5f} target={kl_target} "
+                  f"matched={km['matched']} ({km['reason']}); alpha=1 matchKL={kl1:.5f} "
+                  f"(code {kc1:.5f} prose {kp1:.5f}); compile peak={peak_gb}", flush=True)
+            if args.also_eval_unmatched and km["alpha"] != 1.0:
+                _eval_arm(tag + "@alpha1", model1, range(8, 20))
+            if km["alpha"] != 1.0:
+                model = QGN.fold_scaled_deltas(m_init, deltas, km["alpha"])
+                del model1
+            else:
+                model = model1
+            _eval_arm(tag, model, range(8, 20))
+            out_rec["results"][tag]["history"] = hist
+            out_rec["results"][tag]["kl_match"] = {
+                **km, "kl_alpha1": kl1, "code_kl_alpha1": kc1, "prose_kl_alpha1": kp1,
+                "lam_ret": lam, "retention_mode": rmode, "guard_granularity": gran,
+                "compile_peak_cuda_gb": peak_gb,
+            }
+            with open(os.path.join(args.out_dir, "phaseD_results.json"), "w") as f:
+                json.dump(out_rec, f, indent=2)
+            del model, deltas
+            model1 = None
+            _free_gpu()
+        if args.offload_donor and dev != "cpu":
+            mD.to(donor_dev)
 
     if args.stage in ("transport", "all"):
         print("\n=== STAGE 3: ZERO-POLISH TRANSPORT PILOT ===", flush=True)
