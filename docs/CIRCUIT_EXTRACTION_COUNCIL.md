@@ -7,9 +7,9 @@
 > **Status:** Complete 6-Agent Read-Only Council + 6 Live `$0` Local M5 Pro MPS Experiments (`Exp 1` – `Exp 6`).
 > **Hardware / Budget:** `$0` Colab CUs spent (`1,172.48` CUs untouched); `eval` and `G_report` 100% sealed; ZERO Carbon model usage.
 > **Council Members (Zero Weight Edits, Strict Read-Only):**
-> 1. **Fable 5.2 Max** ([council_fable_max.md](file:///Users/kistnertouch/.gemini/antigravity/brain/ab257333-8cad-4605-bf1f-b2d8781ee4a3/scratch/council_fable_max.md))
-> 2. **Astra 6.2 Ultra** ([council_astra_ultra.md](file:///Users/kistnertouch/.gemini/antigravity/brain/ab257333-8cad-4605-bf1f-b2d8781ee4a3/scratch/council_astra_ultra.md))
-> 3. **Opus 5.5 High** ([council_opus_high.md](file:///Users/kistnertouch/.gemini/antigravity/brain/ab257333-8cad-4605-bf1f-b2d8781ee4a3/scratch/council_opus_high.md))
+> 1. **Fable 5.2 Max** (`council_fable_max.md` — external session scratch memo, synthesized below)
+> 2. **Astra 6.2 Ultra** (`council_astra_ultra.md` — external session scratch memo, synthesized below)
+> 3. **Opus 5.5 High** (`council_opus_high.md` — external session scratch memo, synthesized below)
 > 4. **`@neon-lit`** (Swarm Board `#338` — 2025–2026 Extraction Frontier)
 > 5. **`@neon-multiplex`** (Swarm Board `#339` — Native SwiGLU Compilation; deadzone $D_b$ strictly rejected under No-Hack Charter)
 > 6. **`@neon-decompile`** (Swarm Board `#340` — Hooked-vs-Compiled Weight-Space Forensics)

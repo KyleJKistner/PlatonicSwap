@@ -1321,7 +1321,7 @@ def last_token_stats(mod, seqs: Sequence[Sequence[int]], targets: Sequence[int],
         ids, am = PE._pad_left(sub, pad_id)
         lp = F.log_softmax(_last_logits(mod, ids.to(dev), am.to(dev)).float(), dim=-1)
         t = torch.tensor([int(x) for x in targets[st:st + bs]], device=lp.device, dtype=torch.long)
-        nll[st:st + len(sub)] = (-lp.gather(-1, t[:, None]).squeeze(-1)).double().cpu().numpy()
+        nll[st:st + len(sub)] = (-lp.gather(-1, t[:, None]).squeeze(-1)).cpu().double().numpy()
         amax[st:st + len(sub)] = lp.argmax(-1).cpu().numpy()
         del lp
     return nll, amax
@@ -1503,7 +1503,7 @@ def _gram_cols(buf: torch.Tensor, n_cols: int, acc64: bool, chunk: int = 1 << 16
         K += X @ X[:n_cols].T
         SQ += (X * X).sum(1)
         del X
-    return K.double().cpu().numpy(), SQ.double().cpu().numpy()
+    return K.cpu().double().numpy(), SQ.cpu().double().numpy()
 
 
 def lane_gradient_grams(model32, seqs: Sequence[Sequence[int]], donor_probs: torch.Tensor, n_cols: int,
@@ -1587,8 +1587,8 @@ def lane_gradient_grams(model32, seqs: Sequence[Sequence[int]], donor_probs: tor
                 A = torch.where(mask_b, capA[k].to(wdt), torch.zeros((), dtype=wdt, device=dev))
                 if mode == "exact":
                     bufs[k][st:st + B] = torch.einsum("btd,btm->bdm", U, A).reshape(B, -1)
-                u_last[k].append(U[b_ar, last_idx, :].double().cpu())
-                a_last[k].append(A[b_ar, last_idx, :].double().cpu())
+                u_last[k].append(U[b_ar, last_idx, :].cpu().double())
+                a_last[k].append(A[b_ar, last_idx, :].cpu().double())
             del capA, capO, grads, lg_all, lg, emb, loss, pD
         for k in list(bufs):
             K[k], SQ[k] = _gram_cols(bufs.pop(k), n_cols, acc64)

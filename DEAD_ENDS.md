@@ -96,3 +96,26 @@ This file records every ruled-out or retired Qwen3 (`1.7B -> 0.6B`) mechanism an
   - Native seam edits **genuinely survived bf16 folding** (`17,754` entries in Cell `B`, `32,055` in Cell `D`, exact `0`-bit `uint16` rollback, `all_pass=True`), yet gave **`-0.38 pp`** (`B-KLM - A`, McNemar `p = 0.688`) and **`-0.58 pp`** (`D-KLM - C`). Diverse 6-shift Cell `C-KLM` reached only `0.267` (`+3.1 pp`, `p = 0.076`).
 - **Disposition:** **Closed.** Keep base weights `100%` frozen in quiet-lane compilation, and retire Caesar `+3` as a late-layer transfer showcase (the prior `n=24` `37.5%` observation did not generalize to `n=520` fresh 3-demo draws).
 - **Reopening Condition:** Only on a genuinely new multi-step task with verified donor-stock gap `>= 20 pp` at `n >= 512` (such as Phase F3's `Qwen3-4B -> 0.6B` ladder) where forward-only DLA first demonstrates `>= 20%` lane-correct-but-base-outvoted failures.
+
+---
+
+### 10. Raw Single-Token Extreme-Tail Outcome-Gap Mining (Phase E Path 2 v1)
+- **Hypothesis:** Rank real-corpus tokens by raw single-token surprisal gap (`NLL_0.6B(y) - NLL_1.7B(y)` with `p_1.7B(y) >= 0.5`), take the top-`64` windows, and compile a frozen-base quiet-lane organ via donor last-token logit KL (`experiments/phaseE_outcome_gap.py`) to transfer general missing computation.
+- **Model Pair:** `Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`.
+- **Measured Result (`results/phaseE_outcome_gap.json`):**
+  - Raw gap ranking selected the extreme-surprise memorization tail (`mean_gap = 11.65 nats`, `mean_pR = 1.9e-5`; `67.2%` code, `20.3%` trace, `12.5%` prose, `0%` math; `12/64 = 18.8%` license/header tokens).
+  - Fitting memorized the 64 windows (`loss 10.5 -> 0.35`) while **breaching the retention budget** by `> 2×` (`PE-GAP-L8-19`: `CodeKL = 0.0472`, `ProseKL = 0.0285`; `PE-GAP-L14-27`: `CodeKL = 0.0439`, `ProseKL = 0.0275` vs. `<= 0.02` cap).
+  - Held-out transfer failed: `HARDtop = 0.035` on both bands (trailed KL-matched `PE-RAND-WINDOWS = 0.066`), and held-out NLL worsened vs. stock (`1.055× / 1.045×` on `L8..L19`; `1.035× / 1.028×` on `L14..L27`).
+- **Disposition:** **Closed for raw extreme-tail single-token gap ranking.**
+- **Reopening Condition:** Only via moderate-band filtering + identifier/literal perturbation survival + multi-position gradient-coherence clustering (`experiments/phaseE2_grokking_cluster_miner.py`), subject to strict `CodeKL, ProseKL <= 0.02` and beating KL-matched `OUTLIER-GAP`, `SHUF-TEACHER`, and `RAND-WINDOWS` controls on held-out perturbed tokens.
+
+---
+
+### 11. Quiet-Lane Folding via Covariance-Weighted Ridge / L2 Projection or Dead-Neuron Eviction (Pre-Run User Exclusion)
+- **Hypothesis:** Fold a trained quiet-lane organ (`+256` SwiGLU / `+2` KV) back into stock-shape `Qwen3-0.6B` weights via (a) per-layer covariance-weighted ridge / L2 projection (`ΔD = argmin E_mix||ΔD h - y||^2 + ρ tr(ΔD Σ_gen ΔD^T)` and/or L2-metric GPTQ rounding in `M = A_mix + ρ Σ_gen + ε I`, as originally scripted in `experiments/phaseF4_fold_to_stock.py` Step A), or (b) evicting / overwriting "low-RMS" or "dead" base neurons.
+- **Model Pair:** `Qwen/Qwen3-0.6B` (stock-shape folding target, `16Q/8KV, d_ff = 3072`).
+- **Why Excluded (Theoretical & Prior-Evidence Rejection):**
+  - **Dual-tail failure of L2 / covariance-weighted ridge:** Bulk second-moment shrinkage crushes rare, heavy-tailed outlier directions that carry the exact skill signal (consistent with `README.md` Pillar 1's `84–95%` Causal Fisher Tail), while inverting empirical `Σ_gen` dumps large weights and GPTQ rounding error into low-variance generic columns (unobserved rare-token neurons — a soft form of dead-neuron hijack).
+  - **Dead-neuron eviction hazard:** Neurons with low RMS on a small generic corpus still carry rare-token and tail knowledge on the base model; overwriting or pruning them silently degrades tail recall.
+- **Disposition:** **Banned / excluded prior to execution.** `experiments/phaseF4_fold_to_stock.py` Step A (`arm_closed_form`) and L2-metric GPTQ rounding are halted and must NOT be run as written.
+- **Reopening Condition:** Only with a mathematically vetted, outlier-preserving, non-evicting, bf16-surviving folding mechanism (zero ridge-in-disguise, zero gating/hooks/AdamW, exact `uint16` rollback) that passes falsifiable pre-fit checks and holds `CodeKL, ProseKL <= 0.01`.

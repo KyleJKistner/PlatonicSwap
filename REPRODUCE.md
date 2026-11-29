@@ -16,9 +16,9 @@ python experiments/verify_audit_fixes.py
 ```
 
 Expected:
-- `tests/`: all 51 CPU unit and negative regression tests pass (left-pad BOS sink mask, exact GGN/CG determinism, strict `kl_matched_alpha` rejection, shuffled-teacher divergence, full retention dicts in `compare_arms` & `release_verdict`, strict missing-arm/endpoint/1-hop/file-cluster rejection, conservative macro-mean & per-endpoint `RAND`, file-clustered code bootstrap, canonical-arm suite-bound `open_seal` ledger, manifest SHA validation in `load_predictions`, 12-gate offline-reloaded checkpoint + `uint16` rollback, and Phase D exact JVP/VJP adjoint, GGN symmetry, zero-grad step-0 blocks, one-sided NLL guard PSD curvature, alternating GN replay, and SwiGLU/GQA identity-map transport tests in `tests/test_phaseD_solver.py`).
+- `tests/`: all 126 CPU unit and negative regression tests pass across 6 test modules (`test_deterministic_gn.py` [11], `test_sealed_eval.py` [32], `test_phaseD_solver.py` [33], `test_phaseE2_cluster_miner.py` [15], `test_phaseF3.py` [20], `test_phaseF4.py` [15]) covering left-pad BOS sink mask, exact GGN/CG determinism, strict `kl_matched_alpha` rejection, shuffled-teacher divergence, full retention dicts in `compare_arms` & `release_verdict`, strict missing-arm/endpoint/1-hop/file-cluster rejection, conservative macro-mean & per-endpoint `RAND`, file-clustered code bootstrap, canonical-arm suite-bound `open_seal` ledger, manifest SHA validation in `load_predictions`, 12-gate offline-reloaded checkpoint + `uint16` rollback, Phase D exact JVP/VJP adjoint / GGN symmetry / NLL-guard PSD / alternating GN replay / SwiGLU+GQA identity-map transport, Phase E2 perturbation-survival & exact gradient-Gram clustering, Phase F3 non-twin tokenizer/span-KL/RULER/GSM8K checks, and Phase F4 native-slice / rollback checks.
 - `run_hop2_gn.py --mode dry-run`: compiles a toy Qwen3 model on CPU, verifies 12/12 standalone checkpoint gates, reloads offline, and prints `RELEASE_PASS=True`.
-- `verify_audit_fixes.py`: confirms `5/5 PASS` (4 frozen `v1.0` SHA-256 digests + `results/socket_manifest.json` + `F19/F20/F21` library fixes).
+- `verify_audit_fixes.py`: confirms `5/5 PASS` (4 frozen `v1.0` SHA-256 digests + `results/socket_manifest.json` + `F05/F19/F20/F21` library fixes).
 
 ### 2. Discovery & Sealed Evaluation (`Qwen/Qwen3-1.7B -> Qwen/Qwen3-0.6B`)
 Exact snapshots used in `results/hop2_sealed_v21/` (recorded from local HF cache):
@@ -46,14 +46,23 @@ python experiments/run_hop2_gn.py \
   --out-dir results/hop2_sealed_v21
 ```
 
-### 3. Phase D Discovery Suite (Strictly Discovery-Only — `sealed_suite_v1` Remains Closed)
-Run the Astra-audited Phase D solver stages (`replay`, `retention`, `transport`, or `all`) on GPU/MPS; `sealed_suite_v1` is never opened or touched:
+### 3. Phase D–F Discovery Suites (Strictly Discovery-Only — `sealed_suite_v1` Remains Closed)
+Run the audited discovery suites on GPU/MPS; `sealed_suite_v1` is never opened or touched:
 
 ```bash
+# Phase D solver stages (replay, retention, transport, or all)
 python experiments/phaseD_solver_discovery.py --stage replay --local-only --out-dir phaseD_out
 python experiments/phaseD_solver_discovery.py --stage retention --local-only --out-dir phaseD_out
 python experiments/phaseD_solver_discovery.py --stage transport --local-only --out-dir phaseD_out
-python experiments/phaseD_solver_discovery.py --stage all --local-only --out-dir phaseD_out
+
+# Phase E Path 3 (multi-organ stacking) & Path 2 v2 (coherent-cluster grokking miner)
+python experiments/phaseE_stacking.py --out-dir phaseE_stacking_out --local-only
+python experiments/phaseE2_grokking_cluster_miner.py --out-dir phaseE2_out --local-only
+
+# Phase F active comparators & non-twin 4B -> 0.6B ladder
+# (Note: F1 Caesar/seam is CLOSED per DEAD_ENDS.md §9; F4 Step A ridge fold is HALTED per DEAD_ENDS.md §11)
+python experiments/phaseF2_optimizer_comparator.py --local-only --out-dir phaseF2_out
+python experiments/phaseF3_nontwin_4b.py --stage all --local-only --out-dir phaseF3_out
 ```
 
 ---
